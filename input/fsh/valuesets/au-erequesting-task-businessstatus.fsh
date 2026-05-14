@@ -18,3 +18,4 @@ Description: "Task business status values used in the Australian eRequesting con
 * ^contact.telecom.use = #work
 * ^copyright = ""
 * include codes from system $taskbusinessstatus
+* include codes from system http://hl7.org.au/fhir/ereq/CodeSystem/au-erequesting-transfer-task-codes
