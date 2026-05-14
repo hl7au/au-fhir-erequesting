@@ -177,6 +177,11 @@ The following table outlines the recommended mapping between [AU eRequesting Tas
       <td>accepted</td>
     </tr>
     <tr>
+      <td>request-transferred</td>
+      <td>The new fulfilment task created by the <code>$transfer</code> operation, ready to be performed by the transferring organisation.</td>
+      <td>requested</td>
+    </tr>
+    <tr>
       <td>request-claimed</td>
       <td>The task has been cancelled as the request has been claimed by another filler.</td>
       <td>cancelled</td>
@@ -195,6 +200,11 @@ The following table outlines the recommended mapping between [AU eRequesting Tas
       <td>request-data-issue</td>
       <td>Rejected fulfilment task due to an issue with the request data.</td>
       <td>rejected</td>
+    </tr>
+    <tr>
+      <td>service-not-available</td>
+      <td>The current filler cannot perform the requested service (capability gap). Distinct from <code>request-data-issue</code> — the patient may legitimately present the request to an alternative filler, typically followed by a <code>$transfer</code>.</td>
+      <td>rejected, cancelled</td>
     </tr>
     <tr>
       <td>preliminary-results</td>
@@ -381,3 +391,17 @@ The bundle may also contain `Encounter`, `Coverage`, `DocumentReference`, `Commu
 - [bundle-pathology-multitest-1](Bundle-bundle-pathology-multitest-1.html) — four pathology ServiceRequests for an obstetric clinic visit; all entries use plain `POST` (create new).
 - [bundle-imaging-1](Bundle-bundle-imaging-1.html) — single chest X-ray imaging request; all entries use plain `POST` (create new).
 - [bundle-imaging-put-1](Bundle-bundle-imaging-put-1.html) — the same chest X-ray request, but the `Organization` entries use `PUT` (conditional update by identifier) to demonstrate reuse of an existing shared resource and its cross-request effects.
+
+#### Task codes for transferred and declined requests
+
+The [`$transfer`](OperationDefinition-au-erequesting-transfer.html) operation creates a new fulfilment Task set assigned to the transferring organisation and cancels any prior fulfilment Task set. The [AU eRequesting Transfer Task Codes](CodeSystem-au-erequesting-transfer-task-codes.html) code system defines two supplementary codes used by the workflow:
+
+| Code | As Task.meta.tag | As Task.businessStatus |
+|------|------------------|-----------------------|
+| `request-transferred` | Applied to both the new fulfilment Task set and the cancelled prior fulfilment Task set so the transfer lineage of a request can be traced across resource versions. | Applied to the new fulfilment Task set while it is in `requested` status. |
+| `service-not-available` | (not used as a tag) | Applied to a Task whose status is `rejected` (or `cancelled`, for tasks that had already been accepted) when the current filler has a capability gap — the service cannot be performed here but may be performed elsewhere. Distinct from `request-data-issue`, which signals data the placer must correct. |
+{: .table-bordered}
+
+The cancelled prior Task set retains its existing `request-claimed` businessStatus to convey that it was cancelled because the request was reassigned, while the new fulfilment Task set carries `request-transferred`. Both task sets carry the `request-transferred` tag for persistent lineage.
+
+The `service-not-available` code is the trigger that allows a patient to present a request to an alternative filler. It applies symmetrically to pathology and imaging fillers: any cross-organisation hand-off is exposed via `$transfer`, regardless of domain. Internal hand-offs that occur entirely within one organisation remain optional and out of scope for the IG — what the IG observes is hand-offs across organisational boundaries, including between specialised pathology providers.
