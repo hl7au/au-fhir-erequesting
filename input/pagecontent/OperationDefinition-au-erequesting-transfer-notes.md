@@ -6,6 +6,7 @@ Transfer applies symmetrically to pathology and imaging. Internal hand-offs that
 
 Eligibility is evaluated **per Task Diagnostic Request (TDR)**, not at the requisition level. A TDR is transferable when its current fulfilment Task is in one of:
 
+- `requested` — no filler has claimed the request yet. This includes the unassigned token-driven flow, where no filler holds the request.
 - `rejected` or `failed` — terminal but unmet; the placer needs an alternative filler.
 - `received` or `accepted` — claimed but the filler has not yet started work.
 
