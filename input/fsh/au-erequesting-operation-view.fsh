@@ -1,8 +1,9 @@
 Instance: au-erequesting-view
 InstanceOf: OperationDefinition
 Title: "AU eRequesting View Diagnostic Request"
-Description: "Operation that allows a client to view a diagnostic request and its fulfilment history based on a group identifier (typically a barcode). Designed for patient-facing portals presenting eRequest details to a patient who has been issued a token. Service-provider booking flows MAY use a similar interaction but typically also need the [transfer](OperationDefinition-au-erequesting-transfer.html) operation if the patient elects to assign fulfilment to a particular service."
+Description: "Operation that allows a client to view a diagnostic request and its fulfilment history based on a group identifier (typically a barcode). It is designed for two kinds of caller: patient-facing portals presenting eRequest details to a patient who has been issued a token, and service-provider (filler) booking systems that look at a request before the filler claims it with the [transfer](OperationDefinition-au-erequesting-transfer.html) operation. A filler caller does not see the fulfilments of other organisations."
 Usage: #definition
+* extension[http://hl7.org/fhir/StructureDefinition/structuredefinition-fmm].valueInteger = 0
 * url = "http://hl7.org.au/fhir/ereq/OperationDefinition/au-erequesting-view"
 * name = "AUeRequestingView"
 * title = "AU eRequesting View Diagnostic Request"
@@ -10,7 +11,7 @@ Usage: #definition
 * kind = #operation
 * date = "2026-05-01"
 * publisher = "HL7 Australia"
-* description = "View a diagnostic request based on a scanned group identifier (typically a barcode). Returns the request bundle and a fulfilment history grouped by filler organisation."
+* description = "View a diagnostic request based on a scanned group identifier (typically a barcode). Returns the request resources and a fulfilment history grouped by filler organisation."
 * code = #view
 * resource = #Task
 * system = false
@@ -35,27 +36,26 @@ Usage: #definition
   * use = #out
   * min = 0
   * max = "1"
-  * documentation = "The diagnostic request bundle. Conforms to AU eRequesting Diagnostic Request Bundle (or one of its concrete pathology / imaging children)."
+  * documentation = "A Bundle of type `collection` that holds the resources of the request (the ServiceRequests, CommunicationRequests and the resources they reference) and the Tasks of the current fulfilment. The resources conform to the same profiles as in the AU eRequesting Diagnostic Request Bundle. For a filler caller, Tasks of fulfilments held by other organisations are left out."
   * type = #Bundle
-  * targetProfile = "http://hl7.org.au/fhir/ereq/StructureDefinition/au-erequesting-bundle-diagnosticrequest"
 * parameter[+]
   * name = #providerHistory
   * use = #out
   * min = 0
   * max = "1"
-  * documentation = "Fulfilment history grouped by filler organisation."
+  * documentation = "Fulfilment history grouped by filler organisation. For a patient-facing caller, every fulfilment of the request. For a filler caller, only the fulfilments held by that filler."
   * part[+]
     * name = #organizationTaskGroup
     * use = #out
-    * min = 1
+    * min = 0
     * max = "*"
-    * documentation = "A group of fillers and their group Tasks."
+    * documentation = "One filler organisation and its group Task. A fulfilment with no owner (an unassigned request) is not listed."
     * part[+]
       * name = #organizationName
       * use = #out
       * min = 1
       * max = "1"
-      * documentation = "Name of the filler organisation."
+      * documentation = "Display name of the filler organisation."
       * type = #string
     * part[+]
       * name = #groupTask
@@ -65,3 +65,10 @@ Usage: #definition
       * documentation = "Group Task for this filler. Conforms to AU eRequesting Task Group."
       * type = #Task
       * targetProfile = "http://hl7.org.au/fhir/ereq/StructureDefinition/au-erequesting-task-group"
+  * part[+]
+    * name = #otherFulfilment
+    * use = #out
+    * min = 0
+    * max = "1"
+    * documentation = "For a filler caller only: `true` when the request has fulfilments held by other organisations that are not shown. Their organisation names and Tasks are not returned."
+    * type = #boolean
