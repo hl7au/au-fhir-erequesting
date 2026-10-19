@@ -5,7 +5,7 @@ Description: """Operation that allows a service-provider organisation to transfe
 
 Transfer eligibility is evaluated per Task Diagnostic Request (TDR), not per requisition. A TDR is transferable when its current fulfilment Task is in one of: `rejected`, `failed`, `received`, or `accepted`. A TDR that has entered `in-progress` (or any subsequent state) is locked to its current filler and cannot be transferred. The same rule applies to both pathology and imaging bundles.
 
-If `serviceRequest` is absent the operation transfers every eligible TDR in the requisition. If `serviceRequest` is present the operation transfers only the named TDRs that are also eligible. When some-but-not-all named TDRs move, the result is `partial-transfer`; when none move, the result is `nothing-to-transfer`. The original group Task may remain active, holding any TDRs that stayed with the original filler.
+If `requestIdentifier` is absent the operation transfers every eligible TDR in the requisition. If `requestIdentifier` is present the operation transfers only the named TDRs that are also eligible. When some-but-not-all named TDRs move, the result is `partial-transfer`; when none move, the result is `nothing-to-transfer`. The original group Task may remain active, holding any TDRs that stayed with the original filler.
 
 The operation returns a result Coding describing the outcome and (on success or partial success) a reference to the new group Task."""
 Usage: #definition
@@ -30,14 +30,12 @@ Usage: #definition
   * documentation = "The group identifier for the request, typically the barcode."
   * type = #Identifier
 * parameter[+]
-  * name = #serviceRequest
+  * name = #requestIdentifier
   * use = #in
   * min = 0
   * max = "*"
-  * documentation = "Optional reference(s) to specific ServiceRequests within the request to scope the transfer. Applies symmetrically to pathology and imaging bundles — a patient may legitimately move part of any order between fillers (for example after a filler has accepted some items and declined others with `service-not-available`, or between specialised pathology labs). May be supplied as: (a) a literal reference, when the caller already holds the placer's resources; or (b) a logical reference using `Reference.identifier` populated with the placer identifier (the slice `ServiceRequest.identifier:placer`, type PLAC, AU Local Order Identifier). Servers SHALL resolve logical references against `ServiceRequest.identifier:placer.value` within the requisition. If absent, every transferable TDR in the requisition is moved. Eligibility is evaluated per TDR (transferable: `rejected`, `failed`, `received`, `accepted`; locked from `in-progress` onward); ineligible named TDRs are reported via `tdr-not-transferable` or, when mixed with eligible ones, `partial-transfer`."
-  * type = #Reference
-  * targetProfile[+] = "http://hl7.org.au/fhir/ereq/StructureDefinition/au-erequesting-servicerequest-path"
-  * targetProfile[+] = "http://hl7.org.au/fhir/ereq/StructureDefinition/au-erequesting-servicerequest-imag"
+  * documentation = "Optional placer per-test identifier(s) that name the ServiceRequests within the requisition to transfer. Each value is the placer identifier of a ServiceRequest (the slice `ServiceRequest.identifier:placer`, type PLAC, AU Local Order Identifier), with `system` and `value` populated. Servers SHALL match each value against `ServiceRequest.identifier:placer` (`system` and `value`) within the requisition. Callers use identifiers, not references, because they typically hold the printed form or barcode, not the server's resources. Applies symmetrically to pathology and imaging bundles — a patient may legitimately move part of any order between fillers (for example after a filler has accepted some items and declined others with `service-not-available`, or between specialised pathology labs). If absent, every transferable TDR in the requisition is moved. Eligibility is evaluated per TDR (transferable: `rejected`, `failed`, `received`, `accepted`; locked from `in-progress` onward); ineligible named TDRs are reported via `tdr-not-transferable` or, when mixed with eligible ones, `partial-transfer`."
+  * type = #Identifier
 * parameter[+]
   * name = #organization
   * use = #in

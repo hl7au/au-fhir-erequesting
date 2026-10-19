@@ -34,35 +34,33 @@ The operation returns a `result` Coding describing the outcome and (when at leas
 | Direction | Name | Type | Card. | Description |
 |-----------|------|------|-------|-------------|
 | in | requisition | Identifier | 1..1 | The group identifier for the request, typically the barcode. |
-| in | serviceRequest | Reference([Pathology Request](StructureDefinition-au-erequesting-servicerequest-path.html) \| [Imaging Request](StructureDefinition-au-erequesting-servicerequest-imag.html)) | 0..* | Optional. Scopes the transfer to specific ServiceRequests within the requisition; applies symmetrically to pathology and imaging. May be a literal reference (when the caller already holds the placer's resources) or a logical reference using `Reference.identifier` populated with the placer identifier (the slice `ServiceRequest.identifier:placer`, type PLAC, AU Local Order Identifier). If absent, every transferable TDR in the requisition is moved. |
+| in | requestIdentifier | Identifier | 0..* | Optional. The placer per-test identifier (`ServiceRequest.identifier:placer`, type PLAC, AU Local Order Identifier) of each ServiceRequest to transfer. Scopes the transfer to those ServiceRequests within the requisition; applies symmetrically to pathology and imaging. If absent, every transferable TDR in the requisition is moved. |
 | in | organization | Reference([AU eRequesting Organization](StructureDefinition-au-erequesting-organization.html)) | 1..1 | The organisation that will assume fulfilment of the request. |
 | out | groupTask | Reference([AU eRequesting Task Group](StructureDefinition-au-erequesting-task-group.html)) | 0..1 | The new fulfilment group Task. Returned for result codes `ok`, `partial-transfer`, `fulfilment-active`, and `already-fulfiller`. |
 | out | result | Coding | 1..1 | Outcome of the transfer attempt, bound to the [Transfer Result](ValueSet-au-erequesting-transfer-result.html) value set. |
 {: .table-bordered}
 
-#### Calling pattern: logical reference by placer identifier
+#### Calling pattern: subset by placer identifier
 
-A new filler typically encounters a request via a paper form or QR/barcode and does not hold literal references to the placer's ServiceRequest resources. To scope a partial transfer in this case, the caller populates each `serviceRequest` parameter with a `Reference.identifier` rather than a `Reference.reference`:
+A new filler typically encounters a request via a paper form or QR/barcode. It holds the requisition identifier and the placer per-test identifiers, but not references to the placer's ServiceRequest resources. To scope a partial transfer, the caller supplies one `requestIdentifier` parameter for each ServiceRequest to move:
 
 ```json
 {
-  "name": "serviceRequest",
-  "valueReference": {
-    "identifier": {
-      "type": {
-        "coding": [{
-          "system": "http://terminology.hl7.org/CodeSystem/v2-0203",
-          "code": "PLAC"
-        }]
-      },
-      "system": "http://example.org.au/placer-system",
-      "value": "PLAC-2026-0815-003"
-    }
+  "name": "requestIdentifier",
+  "valueIdentifier": {
+    "type": {
+      "coding": [{
+        "system": "http://terminology.hl7.org/CodeSystem/v2-0203",
+        "code": "PLAC"
+      }]
+    },
+    "system": "http://example.org.au/placer-system",
+    "value": "PLAC-2026-0815-003"
   }
 }
 ```
 
-The server resolves each logical reference against `ServiceRequest.identifier:placer` within the requisition. An identifier that does not resolve is reported as `placer-identifier-not-found`.
+The server matches each `requestIdentifier` against `ServiceRequest.identifier:placer` (`system` and `value`) within the requisition. An identifier that does not match is reported as `placer-identifier-not-found`.
 
 ### Result codes
 
@@ -70,9 +68,9 @@ The server resolves each logical reference against `ServiceRequest.identifier:pl
 |------|---------|-------------|
 | ok | OK | Transfer successful — every transferable TDR in scope was moved to the transferring organisation. |
 | partial-transfer | Partial transfer | Some, but not all, named TDRs were moved. The remaining named TDRs were ineligible (typically already in-progress) and stay with the original filler. A new fulfilment group Task is returned for the moved TDRs. |
-| nothing-to-transfer | Nothing to transfer | No TDRs in scope were eligible for transfer. Either every named TDR was ineligible, or (when no `serviceRequest` was supplied) every TDR in the requisition was ineligible. No new fulfilment Task set is created. |
-| placer-identifier-not-found | Placer identifier not found | A `serviceRequest` parameter was supplied as a logical reference (Reference.identifier with type PLAC) but the value did not resolve to any ServiceRequest within the requisition. |
-| tdr-not-transferable | TDR not transferable | A `serviceRequest` parameter resolved to a TDR that is not eligible for transfer because its current Task.status is `in-progress` or beyond. Returned only when **every** named TDR is in this state; mixed cases return `partial-transfer`. |
+| nothing-to-transfer | Nothing to transfer | No TDRs in scope were eligible for transfer. Either every named TDR was ineligible, or (when no `requestIdentifier` was supplied) every TDR in the requisition was ineligible. No new fulfilment Task set is created. |
+| placer-identifier-not-found | Placer identifier not found | A `requestIdentifier` parameter did not match the placer identifier (`ServiceRequest.identifier:placer`) of any ServiceRequest within the requisition. |
+| tdr-not-transferable | TDR not transferable | A `requestIdentifier` parameter matched a TDR that is not eligible for transfer because its current Task.status is `in-progress` or beyond. Returned only when **every** named TDR is in this state; mixed cases return `partial-transfer`. |
 | fulfilment-active-elsewhere | Fulfilment is in-progress with another organisation | The request is actively being fulfilled by a different organisation and no in-scope TDR is eligible for transfer. |
 | fulfilment-active | Fulfilment is in-progress with the provided organisation | The provided organisation is already actively fulfilling the request. Applies when at least one Task in the provided organisation's fulfilment Task set has `Task.status` ∈ {`in-progress`, `on-hold`}. |
 | already-fulfiller | Fulfilment is already assigned to the provided organisation | The provided organisation has already been transferred the request but has not yet started fulfilment. Applies when every Task in the provided organisation's fulfilment Task set has `Task.status` ∈ {`requested`, `received`, `accepted`}. |
@@ -87,16 +85,16 @@ The server resolves each logical reference against `ServiceRequest.identifier:pl
 
 ### Selection and partial-transfer semantics
 
-`$transfer` is partial-by-default: the operation moves every TDR in scope that is eligible, and leaves any ineligible TDRs with the original filler. The caller chooses scope via the `serviceRequest` parameter:
+`$transfer` is partial-by-default: the operation moves every TDR in scope that is eligible, and leaves any ineligible TDRs with the original filler. The caller chooses scope via the `requestIdentifier` parameter:
 
-- `serviceRequest` **absent** — scope is every TDR in the requisition. The result is `ok` if every TDR is eligible, `nothing-to-transfer` if none are, otherwise `ok` (with the eligible TDRs moved and the in-flight TDRs retained by the original filler).
-- `serviceRequest` **present** — scope is only the named TDRs.
+- `requestIdentifier` **absent** — scope is every TDR in the requisition. The result is `ok` if every TDR is eligible, `nothing-to-transfer` if none are, otherwise `ok` (with the eligible TDRs moved and the in-flight TDRs retained by the original filler).
+- `requestIdentifier` **present** — scope is only the named TDRs.
   - All named TDRs eligible → `ok`.
   - Some eligible, some not → `partial-transfer`. The new fulfilment group Task is returned for the moved TDRs; the others stay with the original filler.
   - All named TDRs ineligible because of state → `tdr-not-transferable`.
   - Any named identifier did not resolve → `placer-identifier-not-found`.
 
-When a TDR remains with the original filler, the original Task Group is kept active to coordinate the retained TDRs. Multiple group Tasks for the same requisition are permitted and represent partitions of one logical placer-side request.
+When a TDR remains with the original filler, the original Task Group is kept active to coordinate the retained TDRs. Multiple group Tasks for the same requisition are permitted. Each group Task covers the set of requests that one filler is fulfilling, and the shared placer group number (PGN) identifies the order.
 
 #### Result code resolution order
 
@@ -108,14 +106,14 @@ When more than one condition could apply to a single call, the server **SHALL** 
 4. `transfer-not-permitted` — policy disallows transfer of this requisition (for example, an organisation lock or a patient instruction).
 5. `request-data-issue` — the request data has integrity or completeness issues that prevent transfer at any granularity.
 6. `transfer-in-progress` — another concurrent `$transfer` is underway for this requisition.
-7. `placer-identifier-not-found` — at least one supplied `serviceRequest` logical reference (Reference.identifier with type PLAC) did not resolve within the requisition. Evaluated before eligibility because an unresolved identifier is a caller error, not a state condition.
+7. `placer-identifier-not-found` — at least one supplied `requestIdentifier` did not match a placer identifier within the requisition. Evaluated before eligibility because an unmatched identifier is a caller error, not a state condition.
 8. `already-fulfiller` — every TDR in the requisition's current fulfilment is held by the calling organisation in `requested` / `received` / `accepted`. Nothing to transfer; the existing assignment is unchanged.
 9. `fulfilment-active` — the calling organisation is already actively fulfilling at least one TDR (`in-progress` / `on-hold`) and no in-scope TDR is eligible for transfer.
 10. `fulfilment-active-elsewhere` — another organisation is actively fulfilling the requisition and no in-scope TDR is eligible for transfer.
 11. `fulfilment-completed` — every TDR has reached `completed`. Nothing actionable to transfer.
 12. `fulfilment-cancelled` — every TDR has reached a terminal state and none is `completed`. Nothing actionable to transfer.
-13. `tdr-not-transferable` — `serviceRequest` was supplied and **every** named TDR resolved but is in `in-progress` or beyond. Use only when the caller's whole scope is ineligible by state — mixed scopes fall through to `partial-transfer`.
-14. `nothing-to-transfer` — `serviceRequest` was absent and the whole requisition was checked, but no TDR in it is eligible (and the more specific codes above did not match).
+13. `tdr-not-transferable` — `requestIdentifier` was supplied and **every** named TDR matched but is in `in-progress` or beyond. Use only when the caller's whole scope is ineligible by state — mixed scopes fall through to `partial-transfer`.
+14. `nothing-to-transfer` — `requestIdentifier` was absent and the whole requisition was checked, but no TDR in it is eligible (and the more specific codes above did not match).
 15. `partial-transfer` — at least one in-scope TDR was moved and at least one was retained by the original filler.
 16. `ok` — every in-scope TDR was moved.
 
