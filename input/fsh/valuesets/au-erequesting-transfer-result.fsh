@@ -10,7 +10,7 @@ Description: "Result codes returned by the AU eRequesting `$transfer` operation.
 * ^publisher = "HL7 Australia"
 * ^caseSensitive = true
 * ^content = #complete
-* ^extension[http://hl7.org/fhir/StructureDefinition/structuredefinition-fmm].valueInteger = 1
+* ^extension[http://hl7.org/fhir/StructureDefinition/structuredefinition-fmm].valueInteger = 0
 * #ok "OK" "Transfer successful — every transferable TDR in scope was moved to the transferring organisation."
 * #partial-transfer "Partial transfer" "Some, but not all, named TDRs were moved. The remaining named TDRs were ineligible (typically already in-progress, or cancelled by the placer) and stay with the original filler. A new fulfilment group Task is returned for the moved TDRs."
 * #nothing-to-transfer "Nothing to transfer" "No TDRs in scope were eligible for transfer. Either every named TDR was ineligible, or (when no `requestIdentifier` was supplied) every TDR in the requisition was ineligible. No new fulfilment Task set is created."
@@ -38,5 +38,5 @@ Description: "Result codes returned by the AU eRequesting `$transfer` operation.
 * ^experimental = false
 * ^date = "2026-05-01"
 * ^publisher = "HL7 Australia"
-* ^extension[http://hl7.org/fhir/StructureDefinition/structuredefinition-fmm].valueInteger = 1
+* ^extension[http://hl7.org/fhir/StructureDefinition/structuredefinition-fmm].valueInteger = 0
 * include codes from system AUeRequestingTransferResultCS

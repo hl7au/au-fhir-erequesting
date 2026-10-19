@@ -10,6 +10,6 @@ Description: "Supplemental Task tag and businessStatus codes used to support the
 * ^publisher = "HL7 Australia"
 * ^caseSensitive = true
 * ^content = #complete
-* ^extension[http://hl7.org/fhir/StructureDefinition/structuredefinition-fmm].valueInteger = 1
+* ^extension[http://hl7.org/fhir/StructureDefinition/structuredefinition-fmm].valueInteger = 0
 * #request-transferred "Request transferred" "A diagnostic request fulfilment task that was created or superseded by the AU eRequesting `$transfer` operation. Used both as a Task.meta.tag (persistent across resource versions, applied to both the new fulfilment Task set and the cancelled prior fulfilment Task set so the lineage of a transferred request can be traced) and as a Task.businessStatus on the new fulfilment Task set while it is in `requested` status."
 * #service-not-available "Service not available at this filler" "Used as a Task.businessStatus on a Task whose status is `rejected` (or, for tasks that had already been accepted, `cancelled`). Signals a capability gap at the current filler — the service requested cannot be performed here, but may be performed by another filler if the patient presents the request elsewhere. Distinct from `request-data-issue` (which signals data the placer must correct)."
