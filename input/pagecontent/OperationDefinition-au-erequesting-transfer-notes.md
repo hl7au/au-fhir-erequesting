@@ -11,6 +11,8 @@ Eligibility is evaluated **per Task Diagnostic Request (TDR)**, not at the requi
 
 A TDR that has entered `in-progress` (or any subsequent state) has consumed real fulfilment work and is locked to its current filler. Any partial transfer that would orphan in-flight work is therefore prevented at the TDR level.
 
+A TDR whose ServiceRequest has status `revoked` cannot be transferred, because the placer cancelled the request. The operation does not change that ServiceRequest or its Tasks.
+
 This per-TDR rule is the same for pathology and imaging. A pathology requisition with a mix of transferable and in-flight TDRs may legitimately produce a partial transfer; what `$transfer` will not do is move a TDR whose underlying fulfilment work has already begun.
 
 ### Workflow effect
@@ -67,7 +69,7 @@ The server matches each `requestIdentifier` against `ServiceRequest.identifier:p
 | Code | Display | Description |
 |------|---------|-------------|
 | ok | OK | Transfer successful — every transferable TDR in scope was moved to the transferring organisation. |
-| partial-transfer | Partial transfer | Some, but not all, named TDRs were moved. The remaining named TDRs were ineligible (typically already in-progress) and stay with the original filler. A new fulfilment group Task is returned for the moved TDRs. |
+| partial-transfer | Partial transfer | Some, but not all, named TDRs were moved. The remaining named TDRs were ineligible (typically already in-progress, or cancelled by the placer) and stay with the original filler. A new fulfilment group Task is returned for the moved TDRs. |
 | nothing-to-transfer | Nothing to transfer | No TDRs in scope were eligible for transfer. Either every named TDR was ineligible, or (when no `requestIdentifier` was supplied) every TDR in the requisition was ineligible. No new fulfilment Task set is created. |
 | placer-identifier-not-found | Placer identifier not found | A `requestIdentifier` parameter did not match the placer identifier (`ServiceRequest.identifier:placer`) of any ServiceRequest within the requisition. |
 | tdr-not-transferable | TDR not transferable | A `requestIdentifier` parameter matched a TDR that is not eligible for transfer because its current Task.status is `in-progress` or beyond. Returned only when **every** named TDR is in this state; mixed cases return `partial-transfer`. |
@@ -77,6 +79,7 @@ The server matches each `requestIdentifier` against `ServiceRequest.identifier:p
 | fulfilment-cancelled | Fulfilment was cancelled | The fulfilment has been cancelled. |
 | fulfilment-completed | Fulfilment already completed | All fulfilment tasks for this request have reached terminal states (typically `completed`); there is nothing actionable to transfer. |
 | requisition-not-found | Requisition not found | No request matching the supplied identifier was found. |
+| request-cancelled-placer | Request cancelled by the placer | The placer cancelled the request: every ServiceRequest in scope has status `revoked`. No group Task is returned, and the request and its Tasks do not change. Aligns with the AU eRequesting Task business status of the same name. Distinct from `fulfilment-cancelled`, where only the fulfilment was cancelled. |
 | organisation-not-found | Organisation not found | The referenced Organization could not be resolved. |
 | request-data-issue | Request data issue | The request data has integrity or completeness issues that prevent transfer. |
 | transfer-not-permitted | Transfer not permitted | Transfer of this request is disallowed by policy (for example, a request locked to a specific organisation, or where a patient instruction prohibits reassignment). |
@@ -107,17 +110,18 @@ When more than one condition could apply to a single call, the server **SHALL** 
 5. `request-data-issue` — the request data has integrity or completeness issues that prevent transfer at any granularity.
 6. `transfer-in-progress` — another concurrent `$transfer` is underway for this requisition.
 7. `placer-identifier-not-found` — at least one supplied `requestIdentifier` did not match a placer identifier within the requisition. Evaluated before eligibility because an unmatched identifier is a caller error, not a state condition.
-8. `already-fulfiller` — every TDR in the requisition's current fulfilment is held by the calling organisation in `requested` / `received` / `accepted`. Nothing to transfer; the existing assignment is unchanged.
-9. `fulfilment-active` — the calling organisation is already actively fulfilling at least one TDR (`in-progress` / `on-hold`) and no in-scope TDR is eligible for transfer.
-10. `fulfilment-active-elsewhere` — another organisation is actively fulfilling the requisition and no in-scope TDR is eligible for transfer.
-11. `fulfilment-completed` — every TDR has reached `completed`. Nothing actionable to transfer.
-12. `fulfilment-cancelled` — every TDR has reached a terminal state and none is `completed`. Nothing actionable to transfer.
-13. `tdr-not-transferable` — `requestIdentifier` was supplied and **every** named TDR matched but is in `in-progress` or beyond. Use only when the caller's whole scope is ineligible by state — mixed scopes fall through to `partial-transfer`.
-14. `nothing-to-transfer` — `requestIdentifier` was absent and the whole requisition was checked, but no TDR in it is eligible (and the more specific codes above did not match).
-15. `partial-transfer` — at least one in-scope TDR was moved and at least one was retained by the original filler.
-16. `ok` — every in-scope TDR was moved.
+8. `request-cancelled-placer` — every in-scope ServiceRequest has status `revoked`. Evaluated before the fulfilment states because the request itself is cancelled. If only some in-scope ServiceRequests are `revoked`, those are ineligible and evaluation continues.
+9. `already-fulfiller` — every TDR in the requisition's current fulfilment is held by the calling organisation in `requested` / `received` / `accepted`. Nothing to transfer; the existing assignment is unchanged.
+10. `fulfilment-active` — the calling organisation is already actively fulfilling at least one TDR (`in-progress` / `on-hold`) and no in-scope TDR is eligible for transfer.
+11. `fulfilment-active-elsewhere` — another organisation is actively fulfilling the requisition and no in-scope TDR is eligible for transfer.
+12. `fulfilment-completed` — every TDR has reached `completed`. Nothing actionable to transfer.
+13. `fulfilment-cancelled` — every TDR has reached a terminal state and none is `completed`. Nothing actionable to transfer.
+14. `tdr-not-transferable` — `requestIdentifier` was supplied and **every** named TDR matched but is in `in-progress` or beyond. Use only when the caller's whole scope is ineligible by state — mixed scopes fall through to `partial-transfer`.
+15. `nothing-to-transfer` — `requestIdentifier` was absent and the whole requisition was checked, but no TDR in it is eligible (and the more specific codes above did not match).
+16. `partial-transfer` — at least one in-scope TDR was moved and at least one was retained by the original filler.
+17. `ok` — every in-scope TDR was moved.
 
-Codes 8–10 are returned only when no in-scope TDR is eligible. If at least one in-scope TDR is eligible despite an active fulfilment elsewhere or by the caller, the operation moves the eligible TDRs and returns `partial-transfer` (or `ok` if every in-scope TDR was eligible).
+Codes 9–11 are returned only when no in-scope TDR is eligible. If at least one in-scope TDR is eligible despite an active fulfilment elsewhere or by the caller, the operation moves the eligible TDRs and returns `partial-transfer` (or `ok` if every in-scope TDR was eligible).
 
 #### Filler-decline semantics
 
