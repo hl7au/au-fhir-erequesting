@@ -13,15 +13,27 @@ This operation lets a client view a diagnostic request and its fulfilment histor
 | out | result | Coding | 1..1 | Outcome of the view attempt, bound to the [View Result](ValueSet-au-erequesting-view-result.html) value set. |
 {: .table-bordered}
 
-`result` is always returned. Its codes come from the [AU eRequesting Request Operation Result](CodeSystem-au-erequesting-request-operation-result.html) code system, which `$transfer` also uses, so a caller branches on one Coding for both operations:
+`bundle` and `providerHistory` are returned together when `result` is `ok`.
 
-| Code | Description |
-|------|-------------|
-| ok | The request was found. `bundle` and `providerHistory` are returned. |
-| requisition-not-found | No request matching the supplied identifier was found. `bundle` and `providerHistory` are absent. |
+### Result codes
+
+`result` is always returned. Its codes come from the [AU eRequesting Request Operation Result](CodeSystem-au-erequesting-request-operation-result.html) code system, which `$transfer` also uses, so a caller branches on one Coding for both operations.
+
+| Code | Display | Description |
+|------|---------|-------------|
+| ok | OK | The request was found. `bundle` and `providerHistory` are returned. |
+| requisition-not-found | Requisition not found | No request matching the supplied identifier was found. `bundle` and `providerHistory` are absent. |
 {: .table-bordered}
 
-A request that the placer cancelled, or whose fulfilment is complete, still returns `ok`. The caller sees its state from `ServiceRequest.status` and the Tasks in the `bundle`. Authentication and authorisation failures are returned as HTTP `401 Unauthorized` or `403 Forbidden`, not as a result code.
+A request that the placer cancelled, or whose fulfilment is complete, still returns `ok`. The caller sees its state from `ServiceRequest.status` and the Tasks in the `bundle`.
+
+#### Result code resolution order
+
+The server **SHALL** evaluate the result in the following order and return the first that matches:
+
+1. **Authentication / authorisation** — return `401 Unauthorized` or `403 Forbidden` (HTTP, not a result code) before evaluating anything below.
+2. `requisition-not-found` — the supplied `requisition` identifier matches no request on the server.
+3. `ok` — the request was found.
 
 ### bundle contents
 
