@@ -19,7 +19,6 @@ Description: "Result codes returned by the AU eRequesting `$transfer` and `$view
 * #request-data-issue "Request data issue" "The request must be corrected by the placer before it can be transferred. Applies when a Task Diagnostic Request in the current fulfilment has Task.status rejected with Task.businessStatus `request-data-issue`, or has Task.status cancelled while its ServiceRequest is not revoked. Nothing changes. Aligns with the AU eRequesting Task business status of the same name."
 * #requisition-not-found "Requisition not found" "No request matching the supplied identifier was found."
 * #organisation-not-found "Organisation not found" "The referenced Organization could not be resolved."
-* #transfer-in-progress "Transfer is already in progress" "A concurrent transfer attempt is already underway for this request."
 
 ValueSet: AUeRequestingTransferResult
 Id: au-erequesting-transfer-result
@@ -40,7 +39,6 @@ Description: "Result codes returned by the AU eRequesting `$transfer` operation.
 * AUeRequestingRequestOperationResultCS#request-data-issue
 * AUeRequestingRequestOperationResultCS#requisition-not-found
 * AUeRequestingRequestOperationResultCS#organisation-not-found
-* AUeRequestingRequestOperationResultCS#transfer-in-progress
 
 ValueSet: AUeRequestingViewResult
 Id: au-erequesting-view-result

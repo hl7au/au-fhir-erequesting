@@ -25,7 +25,7 @@ This rule is the same for pathology and imaging.
 
 ### Workflow effect
 
-When the result is `ok`, the server **SHALL** make all of the following changes as a single transaction. If any change fails, the server **SHALL** make none of them.
+When the result is `ok`, the server **SHALL** make all of the following changes as a single transaction. If any change fails, the server **SHALL** make none of them. The server **SHALL** process concurrent `$transfer` calls for the same requisition one at a time, so a later call sees the result of an earlier one (for example `already-fulfiller` or `fulfilment-active-elsewhere`).
 
 - A new fulfilment Task set is created for the transferring organisation:
   - one group Task conforming to [AU eRequesting Task Group](StructureDefinition-au-erequesting-task-group.html);
@@ -69,10 +69,9 @@ The operation returns a `result` Coding describing the outcome and, where applic
 | request-data-issue | Request data issue | The placer must correct the request before it can be transferred: a Task Diagnostic Request in the current fulfilment is `rejected` with `Task.businessStatus` `request-data-issue`, or is `cancelled` while its ServiceRequest is not revoked. Nothing changes. |
 | requisition-not-found | Requisition not found | No request matching the supplied identifier was found. |
 | organisation-not-found | Organisation not found | The referenced Organization could not be resolved. |
-| transfer-in-progress | Transfer is already in progress | A concurrent transfer attempt is already underway for this request. |
 {: .table-bordered}
 
-These nine codes each lead the caller to a different action. Seven come from the Magentus eOrders `$claim` operation, in national wording. `fulfilment-completed` and `request-data-issue` are new. A server that is not allowed to perform a transfer for policy or authorisation reasons returns `403 Forbidden`.
+These eight codes each lead the caller to a different action. Six come from the Magentus eOrders `$claim` operation, in national wording. `fulfilment-completed` and `request-data-issue` are new. A server that is not allowed to perform a transfer for policy or authorisation reasons returns `403 Forbidden`.
 
 #### Result code resolution order
 
@@ -81,15 +80,14 @@ When more than one condition could apply to a single call, the server **SHALL** 
 1. **Authentication / authorisation** — return `401 Unauthorized` or `403 Forbidden` (HTTP, not a transfer-result code) before evaluating anything below.
 2. `requisition-not-found` — the supplied `requisition` identifier matches no request on the server.
 3. `organisation-not-found` — the referenced `organization` cannot be resolved.
-4. `transfer-in-progress` — another concurrent `$transfer` is underway for this requisition.
-5. `request-cancelled-placer` — every ServiceRequest in the requisition has status `revoked`.
-6. `request-data-issue` — a Task Diagnostic Request in the current fulfilment (for a ServiceRequest that is not revoked) is `rejected` with `Task.businessStatus` `request-data-issue`, or is `cancelled`.
-7. `already-fulfiller` — the calling organisation holds the current fulfilment, and either at least one Task Diagnostic Request in it is `in-progress` or `on-hold`, or every Task Diagnostic Request in it (other than those for a revoked ServiceRequest) is `requested`, `received` or `accepted`. The existing assignment is unchanged.
-8. `fulfilment-active-elsewhere` — another organisation holds the current fulfilment, and at least one Task Diagnostic Request in it is `in-progress` or `on-hold`.
-9. `fulfilment-completed` — at least one Task Diagnostic Request in the current fulfilment is `completed`.
-10. `ok` — every Task Diagnostic Request in the current fulfilment (other than those for a revoked ServiceRequest) is `requested`, `received`, `accepted`, `rejected` or `failed`. The whole fulfilment is moved.
+4. `request-cancelled-placer` — every ServiceRequest in the requisition has status `revoked`.
+5. `request-data-issue` — a Task Diagnostic Request in the current fulfilment (for a ServiceRequest that is not revoked) is `rejected` with `Task.businessStatus` `request-data-issue`, or is `cancelled`.
+6. `already-fulfiller` — the calling organisation holds the current fulfilment, and either at least one Task Diagnostic Request in it is `in-progress` or `on-hold`, or every Task Diagnostic Request in it (other than those for a revoked ServiceRequest) is `requested`, `received` or `accepted`. The existing assignment is unchanged.
+7. `fulfilment-active-elsewhere` — another organisation holds the current fulfilment, and at least one Task Diagnostic Request in it is `in-progress` or `on-hold`.
+8. `fulfilment-completed` — at least one Task Diagnostic Request in the current fulfilment is `completed`.
+9. `ok` — every Task Diagnostic Request in the current fulfilment (other than those for a revoked ServiceRequest) is `requested`, `received`, `accepted`, `rejected` or `failed`. The whole fulfilment is moved.
 
-Step 9 comes after steps 7 and 8, so an active fulfilment is always reported as active. A current fulfilment whose Task Diagnostic Requests are all `rejected` (for a reason other than `request-data-issue`) or `failed` reaches step 10 and is transferred.
+Step 8 comes after steps 6 and 7, so an active fulfilment is always reported as active. A current fulfilment whose Task Diagnostic Requests are all `rejected` (for a reason other than `request-data-issue`) or `failed` reaches step 9 and is transferred.
 
 #### Filler-decline semantics
 
