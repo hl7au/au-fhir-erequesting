@@ -129,9 +129,11 @@ The server **SHALL** enforce authentication and authorisation before processing 
 
 ### Future: partial fulfilment
 
-A later version may allow part of a request to move to a different filler, for example when a filler declines one test for a capability gap, or when a specialised laboratory performs some tests. That needs decisions that this version does not make:
+A later version may allow part of a request to move to a different filler, for example when a filler declines one test for a capability gap, or when a specialised laboratory performs some tests. Partial fulfilment must account for:
 
-- **Group identifier.** The group identifier (PGN) identifies the request, and today it is shared by the request's one active fulfilment. If several fulfilments can be active for one request at the same time, the role and uniqueness of the group identifier must be decided, together with how each fulfilment is identified.
-- **Fulfilments that are active at the same time.** Which group Task the placer and `$view` treat as current, and how the placer follows several fillers.
-- **Subset selection.** A candidate is an input parameter `requestIdentifier` (Identifier 0..*), matched against `ServiceRequest.identifier:placer`. CommunicationRequest components carry only the group identifier, so they have no per-component identifier.
-- **Result codes.** Candidates are `partial-transfer`, `nothing-to-transfer`, `placer-identifier-not-found` and a code for a named request that is not eligible.
+- **The request list.** An additional input parameter names the requests to move. A candidate is `requestIdentifier` (Identifier 0..*), matched against `ServiceRequest.identifier:placer`. CommunicationRequest components carry only the group identifier, so they have no per-component identifier.
+- **Co-existing fulfilments for one order.** Several fulfilments can be active for one request at the same time. The placer and `$view` need a rule for which group Task is current, and the placer must be able to follow several fillers.
+- **The group identifier.** The group identifier (PGN) identifies the request, and today it is shared by the request's one active fulfilment. With co-existing fulfilments, the role and uniqueness of the group identifier must be decided, together with how each fulfilment is identified.
+- **Per-request result codes.** Candidates are `partial-transfer`, `nothing-to-transfer`, `placer-identifier-not-found` and a code for a named request that is not eligible.
+- **Filler decline for part of a request.** How a filler declines some tests (with `service-not-available`) and passes only those tests to another filler.
+- **Domain differences.** Whether pathology and imaging need different transfer rules. No such difference is known today.
