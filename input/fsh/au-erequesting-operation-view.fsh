@@ -26,25 +26,18 @@ Usage: #definition
   * documentation = "The group identifier for the request, typically the barcode."
   * type = #Identifier
 * parameter[+]
-  * name = #error
-  * use = #out
-  * min = 0
-  * max = "1"
-  * documentation = "Returns an error if the request could not be viewed. Mutually exclusive with `bundle` and `providerHistory`."
-  * type = #string
-* parameter[+]
   * name = #bundle
   * use = #out
   * min = 0
   * max = "1"
-  * documentation = "A Bundle of type `collection` that holds the resources of the request (the ServiceRequests, CommunicationRequests and the resources they reference) and the Tasks of the current fulfilment. The resources conform to the same profiles as in the AU eRequesting Diagnostic Request Bundle. For a filler caller, Tasks of fulfilments held by other organisations are left out."
+  * documentation = "A Bundle of type `collection` that holds the resources of the request (the ServiceRequests, CommunicationRequests and the resources they reference) and the Tasks of the current fulfilment. The resources conform to the same profiles as in the AU eRequesting Diagnostic Request Bundle. For a filler caller, Tasks of fulfilments held by other organisations are left out. Returned only when `result` is `ok`."
   * type = #Bundle
 * parameter[+]
   * name = #providerHistory
   * use = #out
   * min = 0
   * max = "1"
-  * documentation = "Fulfilment history grouped by filler organisation. For a patient-facing caller, every fulfilment of the request. For a filler caller, only the fulfilments held by that filler."
+  * documentation = "Fulfilment history grouped by filler organisation. For a patient-facing caller, every fulfilment of the request. For a filler caller, only the fulfilments held by that filler. Returned only when `result` is `ok`."
   * part[+]
     * name = #organizationTaskGroup
     * use = #out
@@ -73,3 +66,12 @@ Usage: #definition
     * max = "1"
     * documentation = "For a filler caller only: `true` when the request has fulfilments held by other organisations that are not shown. Their organisation names and Tasks are not returned."
     * type = #boolean
+* parameter[+]
+  * name = #result
+  * use = #out
+  * min = 1
+  * max = "1"
+  * documentation = "The outcome of the view attempt: `ok`, or `requisition-not-found` when no request matches the supplied identifier. Authentication and authorisation failures are returned as HTTP `401` or `403`."
+  * type = #Coding
+  * binding.strength = #required
+  * binding.valueSet = "http://hl7.org.au/fhir/ereq/ValueSet/au-erequesting-view-result"

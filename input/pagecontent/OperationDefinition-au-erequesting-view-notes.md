@@ -8,12 +8,20 @@ This operation lets a client view a diagnostic request and its fulfilment histor
 | Direction | Name | Type | Card. | Description |
 |-----------|------|------|-------|-------------|
 | in | requisition | Identifier | 1..1 | The group identifier for the request, typically the barcode. |
-| out | error | string | 0..1 | Error message if the request could not be viewed. Mutually exclusive with `bundle` and `providerHistory`. |
-| out | bundle | Bundle | 0..1 | A Bundle of type `collection` that holds the resources of the request and the Tasks of the current fulfilment. Returned on success. |
-| out | providerHistory | (part) | 0..1 | Fulfilment history grouped by filler organisation. Returned on success. |
+| out | bundle | Bundle | 0..1 | A Bundle of type `collection` that holds the resources of the request and the Tasks of the current fulfilment. Returned only when `result` is `ok`. |
+| out | providerHistory | (part) | 0..1 | Fulfilment history grouped by filler organisation. Returned only when `result` is `ok`. |
+| out | result | Coding | 1..1 | Outcome of the view attempt, bound to the [View Result](ValueSet-au-erequesting-view-result.html) value set. |
 {: .table-bordered}
 
-`bundle` and `providerHistory` are returned together on success. `error` is returned instead when the request cannot be found or accessed — it is mutually exclusive with the success outputs.
+`result` is always returned. Its codes come from the [AU eRequesting Request Operation Result](CodeSystem-au-erequesting-request-operation-result.html) code system, which `$transfer` also uses, so a caller branches on one Coding for both operations:
+
+| Code | Description |
+|------|-------------|
+| ok | The request was found. `bundle` and `providerHistory` are returned. |
+| requisition-not-found | No request matching the supplied identifier was found. `bundle` and `providerHistory` are absent. |
+{: .table-bordered}
+
+A request that the placer cancelled, or whose fulfilment is complete, still returns `ok`. The caller sees its state from `ServiceRequest.status` and the Tasks in the `bundle`. Authentication and authorisation failures are returned as HTTP `401 Unauthorized` or `403 Forbidden`, not as a result code.
 
 ### bundle contents
 
@@ -59,7 +67,12 @@ The server **SHALL** enforce authentication and authorisation before processing 
         { "name": "organizationName", "valueString": "Kioma Pathology" },
         { "name": "groupTask", "resource": { "resourceType": "Task", "...": "..." } }
       ] }
-    ] }
+    ] },
+    { "name": "result", "valueCoding": {
+      "system": "http://hl7.org.au/fhir/ereq/CodeSystem/au-erequesting-request-operation-result",
+      "code": "ok",
+      "display": "OK"
+    } }
   ]
 }
 ```

@@ -54,7 +54,7 @@ The operation returns a `result` Coding describing the outcome and, where applic
 | in | requisition | Identifier | 1..1 | The group identifier for the request, typically the barcode. |
 | in | organization | Reference([AU eRequesting Organization](StructureDefinition-au-erequesting-organization.html)) | 1..1 | The organisation that will assume fulfilment of the request. |
 | out | groupTask | Reference([AU eRequesting Task Group](StructureDefinition-au-erequesting-task-group.html)) | 0..1 | For `ok`, the new group Task. For `already-fulfiller`, the existing group Task of the provided organisation. Absent for all other result codes. |
-| out | result | Coding | 1..1 | Outcome of the transfer attempt, bound to the [Transfer Result](ValueSet-au-erequesting-transfer-result.html) value set. |
+| out | result | Coding | 1..1 | Outcome of the transfer attempt, bound to the [Transfer Result](ValueSet-au-erequesting-transfer-result.html) value set. The codes come from the [AU eRequesting Request Operation Result](CodeSystem-au-erequesting-request-operation-result.html) code system, which `$view` also uses. |
 {: .table-bordered}
 
 ### Result codes
@@ -120,7 +120,7 @@ The server **SHALL** enforce authentication and authorisation before processing 
     {
       "name": "result",
       "valueCoding": {
-        "system": "http://hl7.org.au/fhir/ereq/CodeSystem/au-erequesting-transfer-result",
+        "system": "http://hl7.org.au/fhir/ereq/CodeSystem/au-erequesting-request-operation-result",
         "code": "ok",
         "display": "OK"
       }

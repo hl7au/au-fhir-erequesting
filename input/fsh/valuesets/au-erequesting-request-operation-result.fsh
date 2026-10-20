@@ -1,17 +1,17 @@
-CodeSystem: AUeRequestingTransferResultCS
-Id: au-erequesting-transfer-result
-Title: "AU eRequesting Transfer Result"
-Description: "Result codes returned by the AU eRequesting `$transfer` operation."
-* ^url = "http://hl7.org.au/fhir/ereq/CodeSystem/au-erequesting-transfer-result"
+CodeSystem: AUeRequestingRequestOperationResultCS
+Id: au-erequesting-request-operation-result
+Title: "AU eRequesting Request Operation Result"
+Description: "Result codes returned by the AU eRequesting `$transfer` and `$view` operations. Each operation binds its `result` output parameter to a value set that selects the codes it uses."
+* ^url = "http://hl7.org.au/fhir/ereq/CodeSystem/au-erequesting-request-operation-result"
 * ^version = "1.0.0"
 * ^status = #active
 * ^experimental = false
 * ^date = "2026-05-01"
 * ^publisher = "HL7 Australia"
+* ^extension[http://hl7.org/fhir/StructureDefinition/structuredefinition-fmm].valueInteger = 0
 * ^caseSensitive = true
 * ^content = #complete
-* ^extension[http://hl7.org/fhir/StructureDefinition/structuredefinition-fmm].valueInteger = 0
-* #ok "OK" "Transfer successful. The whole fulfilment was moved to the transferring organisation and a new fulfilment Task set was created."
+* #ok "OK" "The operation succeeded. For `$transfer`, the whole fulfilment was moved to the transferring organisation and a new fulfilment Task set was created. For `$view`, the request resources and its fulfilment history are returned."
 * #already-fulfiller "Fulfilment is already assigned to the provided organisation" "The provided organisation already holds the current fulfilment, whether or not it has started work. Applies when it holds the current fulfilment and either at least one Task Diagnostic Request in it has Task.status in-progress or on-hold, or every Task Diagnostic Request in it, other than those for a revoked ServiceRequest, has Task.status requested, received or accepted. Nothing changes. The existing group Task is returned."
 * #fulfilment-active-elsewhere "Fulfilment is in-progress with another organisation" "Another organisation holds the current fulfilment and at least one Task Diagnostic Request in it has Task.status in-progress or on-hold. Nothing changes."
 * #fulfilment-completed "Fulfilment already completed" "At least one Task Diagnostic Request in the current fulfilment has Task.status completed, and none is in-progress or on-hold. Nothing changes."
@@ -32,4 +32,26 @@ Description: "Result codes returned by the AU eRequesting `$transfer` operation.
 * ^date = "2026-05-01"
 * ^publisher = "HL7 Australia"
 * ^extension[http://hl7.org/fhir/StructureDefinition/structuredefinition-fmm].valueInteger = 0
-* include codes from system AUeRequestingTransferResultCS
+* AUeRequestingRequestOperationResultCS#ok
+* AUeRequestingRequestOperationResultCS#already-fulfiller
+* AUeRequestingRequestOperationResultCS#fulfilment-active-elsewhere
+* AUeRequestingRequestOperationResultCS#fulfilment-completed
+* AUeRequestingRequestOperationResultCS#request-cancelled-placer
+* AUeRequestingRequestOperationResultCS#request-data-issue
+* AUeRequestingRequestOperationResultCS#requisition-not-found
+* AUeRequestingRequestOperationResultCS#organisation-not-found
+* AUeRequestingRequestOperationResultCS#transfer-in-progress
+
+ValueSet: AUeRequestingViewResult
+Id: au-erequesting-view-result
+Title: "AU eRequesting View Result"
+Description: "Result codes returned by the AU eRequesting `$view` operation."
+* ^url = "http://hl7.org.au/fhir/ereq/ValueSet/au-erequesting-view-result"
+* ^version = "1.0.0"
+* ^status = #active
+* ^experimental = false
+* ^date = "2026-05-01"
+* ^publisher = "HL7 Australia"
+* ^extension[http://hl7.org/fhir/StructureDefinition/structuredefinition-fmm].valueInteger = 0
+* AUeRequestingRequestOperationResultCS#ok
+* AUeRequestingRequestOperationResultCS#requisition-not-found
