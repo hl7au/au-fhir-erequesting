@@ -9,6 +9,7 @@ Usage: #definition
 * title = "AU eRequesting View Diagnostic Request"
 * status = #active
 * kind = #operation
+* affectsState = false
 * date = "2026-05-01"
 * publisher = "HL7 Australia"
 * description = "View a diagnostic request based on a scanned group identifier (typically a barcode). Returns the request resources and a fulfilment history grouped by filler organisation."
