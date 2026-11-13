@@ -27,16 +27,17 @@ This rule is the same for pathology and imaging.
 
 When the result is `ok`, the server **SHALL** make the following changes transactionally (all or none): if any change fails, the server **SHALL** make none of them. This does not require a FHIR transaction Bundle. The IG does not specify how the server makes the changes. The server **SHALL** process concurrent `$transfer` calls for the same requisition one at a time, so a later call sees the result of an earlier one (for example `already-fulfiller` or `fulfilment-active-elsewhere`).
 
-- A new fulfilment Task set is created for the transferring organisation:
-  - one group Task conforming to [AU eRequesting Task Group](StructureDefinition-au-erequesting-task-group.html);
-  - one Task Diagnostic Request conforming to [AU eRequesting Task Diagnostic Request](StructureDefinition-au-erequesting-task-diagnosticrequest.html) for each ServiceRequest that is not `revoked`;
-  - one Task Communication Request conforming to [AU eRequesting Task Communication Request](StructureDefinition-au-erequesting-task-communicationrequest.html) for each Task Communication Request in the previous fulfilment;
-  - each Task in the new set has:
-    - `Task.status` = `requested`
-    - `Task.owner` = the `organization` parameter
-    - `Task.businessStatus` = `request-transferred` (defined in the [AU eRequesting Transfer Task Codes](CodeSystem-au-erequesting-transfer-task-codes.html) code system)
-    - `Task.meta.tag` includes `request-transferred`, so the lineage of the transferred request can be queried across versions
-  - The server populates the other mandatory elements from the previous fulfilment: `Task.groupIdentifier` (the requisition), `Task.for`, `Task.requester` and `Task.focus`. `Task.authoredOn` is the time of the transfer, and each Task Diagnostic Request and Task Communication Request is `partOf` the new group Task.
+- A new fulfilment Task set is created for the transferring organisation. It is a new copy of the Tasks in the previous fulfilment, whether or not a previous filler owned them:
+  - a copy of the group Task, conforming to [AU eRequesting Task Group](StructureDefinition-au-erequesting-task-group.html);
+  - a copy of each Task Diagnostic Request, conforming to [AU eRequesting Task Diagnostic Request](StructureDefinition-au-erequesting-task-diagnosticrequest.html), except a Task Diagnostic Request for a ServiceRequest that is `revoked`;
+  - a copy of each Task Communication Request, conforming to [AU eRequesting Task Communication Request](StructureDefinition-au-erequesting-task-communicationrequest.html).
+- Each copy keeps the elements that came from the placer's request, for example `Task.groupIdentifier` (the requisition), `Task.for`, `Task.requester` and `Task.focus`. It does not keep the state that the previous filler recorded, for example `Task.statusReason`, `Task.output` or the previous `Task.businessStatus`. Each copy has:
+  - `Task.status` = `requested`
+  - `Task.owner` = the `organization` parameter
+  - `Task.businessStatus` = `request-transferred` (defined in the [AU eRequesting Transfer Task Codes](CodeSystem-au-erequesting-transfer-task-codes.html) code system)
+  - `Task.meta.tag` includes `request-transferred`, so the lineage of the transferred request can be queried across versions
+  - `Task.authoredOn` = the time of the transfer
+  - for a Task Diagnostic Request or Task Communication Request, `Task.partOf` = the new group Task.
 - The previous fulfilment Task set is cancelled:
   - The group Task, and each Task in it with status `requested`, `received` or `accepted`, is set to `Task.status` = `cancelled` with `Task.businessStatus` = `request-claimed` (the existing AU eRequesting business status for tasks cancelled due to reassignment by another filler).
   - A Task with status `rejected` or `failed` keeps its status, because these are terminal states.
