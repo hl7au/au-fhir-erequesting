@@ -25,7 +25,7 @@ This rule is the same for pathology and imaging.
 
 ### Workflow effect
 
-When the result is `ok`, the server **SHALL** make all of the following changes as a single transaction. If any change fails, the server **SHALL** make none of them. The server **SHALL** process concurrent `$transfer` calls for the same requisition one at a time, so a later call sees the result of an earlier one (for example `already-fulfiller` or `fulfilment-active-elsewhere`).
+When the result is `ok`, the server **SHALL** make the following changes transactionally (all or none): if any change fails, the server **SHALL** make none of them. This does not require a FHIR transaction Bundle. The IG does not specify how the server makes the changes. The server **SHALL** process concurrent `$transfer` calls for the same requisition one at a time, so a later call sees the result of an earlier one (for example `already-fulfiller` or `fulfilment-active-elsewhere`).
 
 - A new fulfilment Task set is created for the transferring organisation:
   - one group Task conforming to [AU eRequesting Task Group](StructureDefinition-au-erequesting-task-group.html);
@@ -82,8 +82,8 @@ When more than one condition could apply to a single call, the server **SHALL** 
 3. `organisation-not-found` — the referenced `organization` cannot be resolved.
 4. `request-cancelled-placer` — every ServiceRequest in the requisition has status `revoked`.
 5. `request-data-issue` — a Task Diagnostic Request in the current fulfilment (for a ServiceRequest that is not revoked) is `rejected` with `Task.businessStatus` `request-data-issue`, or is `cancelled`.
-6. `already-fulfiller` — the calling organisation holds the current fulfilment, and either at least one Task Diagnostic Request in it is `in-progress` or `on-hold`, or every Task Diagnostic Request in it (other than those for a revoked ServiceRequest) is `requested`, `received` or `accepted`. The existing assignment is unchanged.
-7. `fulfilment-active-elsewhere` — another organisation holds the current fulfilment, and at least one Task Diagnostic Request in it is `in-progress` or `on-hold`.
+6. `already-fulfiller` — the provided organisation (the `organization` parameter) holds the current fulfilment, and either at least one Task Diagnostic Request in it is `in-progress` or `on-hold`, or every Task Diagnostic Request in it (other than those for a revoked ServiceRequest) is `requested`, `received` or `accepted`. The existing assignment is unchanged.
+7. `fulfilment-active-elsewhere` — an organisation other than the provided organisation holds the current fulfilment, and at least one Task Diagnostic Request in it is `in-progress` or `on-hold`.
 8. `fulfilment-completed` — at least one Task Diagnostic Request in the current fulfilment is `completed`.
 9. `ok` — every Task Diagnostic Request in the current fulfilment (other than those for a revoked ServiceRequest) is `requested`, `received`, `accepted`, `rejected` or `failed`. The whole fulfilment is moved.
 
@@ -97,7 +97,7 @@ When a filler cannot perform a request due to a capability gap:
 - after it has started work, the filler sets the relevant Task to `failed`;
 - `Task.businessStatus` is set to `service-not-available` (in the [AU eRequesting Transfer Task Codes](CodeSystem-au-erequesting-transfer-task-codes.html) code system).
 
-A filler does not set a Task to `cancelled`. Only the server sets `cancelled`, when a transfer replaces the fulfilment.
+A filler does not set a Task to `cancelled`. Only the placer (when it cancels the request) or the server (when a transfer replaces the fulfilment) sets `cancelled`.
 
 `service-not-available` is the trigger that allows the patient to present the request to an alternative filler and invoke `$transfer`. Both `rejected` and `failed` are eligible for transfer, so the whole request moves to the new filler. `request-data-issue` (placer-side data correction needed) is **not** the right signal here — that code stops the patient from re-presenting the same request elsewhere. `service-not-available` applies to both pathology and imaging fillers.
 
