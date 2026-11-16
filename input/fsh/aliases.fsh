@@ -16,11 +16,14 @@ Alias: $communicationrequest-category = http://terminology.hl7.org.au/CodeSystem
 Alias: $v3-ParticipationMode = http://terminology.hl7.org/CodeSystem/v3-ParticipationMode
 Alias: $taskbusinessstatus = http://terminology.hl7.org.au/CodeSystem/task-business-status
 Alias: $fastingPrecondition = https://healthterminologies.gov.au/fhir/ValueSet/pathology-fasting-status-1
+// FHIR extensions
+Alias: $alternate-reference = http://hl7.org/fhir/StructureDefinition/alternate-reference
 // AU Core profiles
 Alias: $AUCorePatient = http://hl7.org.au/fhir/core/StructureDefinition/au-core-patient
 Alias: $AUCoreEncounter = http://hl7.org.au/fhir/core/StructureDefinition/au-core-encounter
 Alias: $AUCorePractitionerRole = http://hl7.org.au/fhir/core/StructureDefinition/au-core-practitionerrole
 Alias: $AUCoreOrganization = http://hl7.org.au/fhir/core/StructureDefinition/au-core-organization
+Alias: $specimen-container-type = http://hl7.org/fhir/ValueSet/specimen-container-type
 
 // AU Base profiles
 Alias: $AULocalOrderIdentifier = http://hl7.org.au/fhir/StructureDefinition/au-localorderidentifier

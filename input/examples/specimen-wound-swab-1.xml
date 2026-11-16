@@ -28,15 +28,11 @@
     <subject>
         <reference value="Patient/scott-elijah-ken"/>
     </subject>
+    <request>
+      <reference value="ServiceRequest/order-woundmcs-1"/>
+    </request>
     <collection>
         <collectedDateTime value="2024-05-12T10:20:00+10:00"/>
-        <bodySite>
-            <coding>
-                <system value="http://snomed.info/sct"/>
-                <code value="83738005"/>
-                <display value="Index finger structure"/>
-            </coding>
-        </bodySite>
         <method>
             <coding>
                 <system value="http://snomed.info/sct"/>
@@ -44,5 +40,12 @@
                 <display value="Taking of swab"/>
             </coding>
         </method>
+        <bodySite>
+            <coding>
+                <system value="http://snomed.info/sct"/>
+                <code value="83738005"/>
+                <display value="Index finger structure"/>
+            </coding>
+        </bodySite>    
     </collection>
 </Specimen>
