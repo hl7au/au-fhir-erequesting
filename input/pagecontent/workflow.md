@@ -338,29 +338,46 @@ The table below provides request state implementation guidance for AU eRequestin
 #### Relationship Between ServiceRequest.status and Task.status
 
 - While the [AU eRequesting Diagnostic Request](StructureDefinition-au-erequesting-diagnosticrequest.html) and [AU eRequesting Task Diagnostic Request](StructureDefinition-au-erequesting-task-diagnosticrequest.html) are loosely coupled, in practice, changes in `ServiceRequest.status` are expected to be reflected in the corresponding `Task.status` to maintain alignment across resources involved in the workflow. Placers are responsible for managing this alignment, as changes in the diagnostic request status often require corresponding updates in fulfilment management. Failure to maintain this alignment can lead to workflow inconsistencies, such as orphaned tasks or misaligned expectations between placers and fillers.
-
-### Specimens in a Pathology Request
-
-A pathology request may involve a specimen in one of two distinct ways. These are represented by different elements on the [AU eRequesting Pathology Request](StructureDefinition-au-erequesting-servicerequest-path.html) and it is important not to confuse them.
-
-#### Suggesting a Specimen to be Collected
-
-When the specimen has **not yet been collected**, for example where the patient will attend a collection centre or the specimen will be drawn by the filler, the requester may suggest the kind of specimen to be collected using the `ServiceRequest.extension:specimenSuggestion` extension.
-
-- In this release the suggestion is expressed as a **specimen type concept only**. Only the `concept` value is used; a reference to a `Specimen` or `ServiceRequest` resource is not supported.
-- The specimen type is coded from the [Specimen Type](https://healthterminologies.gov.au/fhir/ValueSet/specimen-type-1) value set.
-- No `Specimen` resource is created for a suggestion. The requester is indicating *what should be collected*, not describing a specimen that exists.
-
-See the [Urine MCS with Specimen Suggestion](ServiceRequest-order-mcs-suggestion-1.html) example.
-
-#### Referencing a Specimen Collected at the Time of Requesting
-
-When a specimen **has already been collected** at the time the request is raised, for example a biopsy or a swab taken during a consultation, the request references that specimen using `ServiceRequest.specimen`.
-
-- `ServiceRequest.specimen` **SHALL** reference an [AU eRequesting Collected Specimen](StructureDefinition-au-erequesting-specimen-collected.html).
-- The collected specimen is a real, physical sample. The profile carries the specimen type, the patient it was collected from, and, where known, when and from where it was collected and the collection technique.
-- Where a single collection serves more than one test, multiple pathology requests may reference the same collected specimen.
-- A server that supports this reference allows the specimen to be retrieved together with the request using the `_include` parameter for `ServiceRequest:specimen`.
-
-See the [Wound Microscopy, Culture and Sensitivities](ServiceRequest-order-woundmcs-1.html) request and its associated [Wound Swab](Specimen-specimen-wound-swab-1.html) specimen examples.
 - Some typical business rules on these status relationships are outlined in the [Request States](#request-states) table above.
+
+### Transaction Bundle Assembly
+
+This section describes how to package a new diagnostic request as a single FHIR transaction Bundle suitable for submission to an [AU eRequesting Server](ActorDefinition-au-erequesting-actor-server.html). It is non-normative narrative guidance accompanying the [AU eRequesting Diagnostic Request Bundle](StructureDefinition-au-erequesting-bundle-diagnosticrequest.html) profile family.
+
+#### Profile family
+
+| Profile | Use when |
+|---|---|
+| [AU eRequesting Diagnostic Request Bundle](StructureDefinition-au-erequesting-bundle-diagnosticrequest.html) | Abstract — defines the common shape; do not instantiate directly. |
+| [AU eRequesting Pathology Request Bundle](StructureDefinition-au-erequesting-bundle-pathologyrequest.html) | Submitting one or more pathology requests as a single transaction. |
+| [AU eRequesting Imaging Request Bundle](StructureDefinition-au-erequesting-bundle-imagingrequest.html) | Submitting one or more imaging requests as a single transaction. |
+
+#### Composition
+
+A conformant bundle must contain:
+
+- exactly one `Patient`
+- exactly one requesting `Practitioner` and one `PractitionerRole`
+- one or two `Organization` entries (the placer organization is mandatory; the filler organization is optional and used for assigned requests)
+- one or more `ServiceRequest` entries conforming to the appropriate concrete diagnostic request profile
+- exactly one `Task` conforming to the [AU eRequesting Task Group](StructureDefinition-au-erequesting-task-group.html) profile
+- one or more `Task` entries conforming to the [AU eRequesting Task Diagnostic Request](StructureDefinition-au-erequesting-task-diagnosticrequest.html) profile — one per `ServiceRequest`
+
+The bundle may also contain `Encounter`, `Coverage`, `DocumentReference`, `CommunicationRequest`, `Observation`, and `Location` resources as required by the request scenario.
+
+#### Transaction semantics
+
+- `Bundle.type` is fixed to `transaction`. The transaction is atomic — if any single entry fails server-side validation the entire transaction is rolled back.
+- Every `entry.fullUrl` is a `urn:uuid:` value. The server assigns the canonical resource id when each `POST` succeeds; references between resources inside the bundle use the matching `urn:uuid:` so they resolve within the bundle.
+- **Workflow** resources (`ServiceRequest`, `Task`, `Encounter`, `Coverage`, `DocumentReference`, `CommunicationRequest`, `Observation`) use `POST` only — they are created unconditionally as new resources.
+- **Actor** resources (`Patient`, `Practitioner`, `PractitionerRole`, `Organization`) use plain `POST` by default — each submission creates a new resource. This is the simplest and most deterministic behaviour and is recommended unless there is a specific reason to reuse a server-side resource.
+- Two optional patterns are available when the placer knows the actor's identifier on the target server:
+  - `POST` with `entry.request.ifNoneExist` populated — conditional create. The server creates the resource only if no existing identifier match is found. The `ifNoneExist` query is typically an identifier search (e.g., HPI-I, HPI-O, IHI, Medicare Provider Number).
+  - `PUT` with the search query embedded in `entry.request.url` (for example, `Organization?identifier=...`) — conditional update by identifier. The server creates if no match, updates if exactly one match.
+- **Caution — conditional update has cross-request effects.** A `PUT` (conditional update) to a shared resource such as the requesting `Organization` modifies the stored resource in place. That change is then seen by **every other diagnostic request that references that Organization**, not just the request being submitted. Plain `POST` avoids this because it always creates a fresh resource. Choose conditional update only when updating the shared resource for all of its consumers is the intended outcome.
+
+#### Example bundles
+
+- [bundle-pathology-multitest-1](Bundle-bundle-pathology-multitest-1.html) — four pathology ServiceRequests for an obstetric clinic visit; all entries use plain `POST` (create new).
+- [bundle-imaging-1](Bundle-bundle-imaging-1.html) — single chest X-ray imaging request; all entries use plain `POST` (create new).
+- [bundle-imaging-put-1](Bundle-bundle-imaging-put-1.html) — the same chest X-ray request, but the `Organization` entries use `PUT` (conditional update by identifier) to demonstrate reuse of an existing shared resource and its cross-request effects.

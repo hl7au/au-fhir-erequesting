@@ -1,14 +1,9 @@
-name: Milestone - Au eRequesting IG Profiles publish->go-publish
+name: Au eReq IG Profiles publish->go-publish - all releases
 
 on:
   push:
     tags:
       - "**"
-      - '!**-ballot'
-      - '!**-preview'
-      - '!**-snapshot'
-      - '!**-draft'
-
 
 permissions:
   id-token: write # This is required for requesting the JWT
@@ -16,10 +11,10 @@ permissions:
   
 jobs:
   build:
-    runs-on: self-hosted
+    runs-on: [self-hosted, Linux, X64]
     # use ig publisher base image https://hub.docker.com/r/hl7fhir/ig-publisher-base
     container: 
-      image: hl7fhir/ig-publisher-base  
+      image: hl7fhir/ig-publisher-base:candidate-00b9b55115bb 
       volumes:
         - /webroot:/webroot
             
@@ -28,14 +23,15 @@ jobs:
     # to save load time can build custom image with dependencies and push to docker hub
     - name: install aws cli
       run: |
+        apt-get update && apt-get install -y unzip
         curl "https://awscli.amazonaws.com/awscli-exe-linux-x86_64.zip" -o "awscliv2.zip"
         unzip -q awscliv2.zip
         ./aws/install --update
-
+    
     - name: install sushi
       run: |
         npm install -g fsh-sushi
-        
+    
     - name: Get the tag name
       id: get_tag
       run: echo "##[set-output name=tag;]${GITHUB_REF#refs/tags/}"
@@ -50,8 +46,8 @@ jobs:
         aws s3 sync s3://hl7au-fhir-ig /webroot --only-show-errors
         ln -s /webroot webroot   
         mv publish-setup.json ./webroot/
-          
-    - name: Checkout AU erequesting Repository
+        
+    - name: Checkout AU ereq Repository
       uses: actions/checkout@v4
       with:
         repository: hl7au/au-fhir-erequesting
@@ -75,22 +71,19 @@ jobs:
         echo "Updating Publisher"
         curl -sSL https://raw.githubusercontent.com/HL7/ig-publisher-scripts/main/_updatePublisher.sh | bash -s -- -f -y # uses the latest update script from the ig-publisher-scripts repository
          
-    - name: Basic Publish for AueRequesting
+    - name: Basic Publish for AuEreq
       run: |
-          echo "Generating Publish for AueRequesting IG..."
+          echo "Generating Publish for  AuEreq IG..."
           java -jar input-cache/publisher.jar -ig hl7au/au-fhir-erequesting/ig.ini
       
     - name: Download package-list.json
       run: |
         rm -rf hl7au/au-fhir-ereq/package-list.json
         curl --output webroot/fhir/ereq/package-list.json --url "https://hl7.org.au/fhir/ereq/package-list.json"
-
+      
     - name: Generate Package Registry
       run: |
         java -jar input-cache/publisher.jar -generate-package-registry webroot
       
-    - name: Run AueRequesting Go Publisher build
+    - name: Run AuEreq Go Publisher build
       run:  java -jar ./input-cache/publisher.jar -go-publish -source ./hl7au/au-fhir-erequesting -web ./webroot -history ./fhir-history -registry ./ig-registry/fhir-ig-list.json -templates ./templates
-
-
-         
