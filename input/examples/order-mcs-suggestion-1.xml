@@ -15,7 +15,7 @@
     </extension>
     <extension url="http://hl7.org/fhir/StructureDefinition/servicerequest-specimenSuggestion">
         <extension url="reference">
-            <extension url="_datatype">
+            <extension url="http://hl7.org/fhir/StructureDefinition/_datatype">
                 <valueString value="CodeableReference"/>
             </extension>
             <extension url="concept">

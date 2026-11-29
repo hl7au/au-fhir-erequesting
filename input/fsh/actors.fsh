@@ -3,7 +3,7 @@ InstanceOf: ActorDefinition
 Usage: #definition
 * url = "http://hl7.org.au/fhir/ereq/ActorDefinition/au-erequesting-actor-placer"
 * name = "AUeRequestingPlacer"
-* title = "AU eRequesting Placer"
+* title = "AU eRequesting Placer Actor"
 * status = #active
 * extension[http://hl7.org/fhir/StructureDefinition/structuredefinition-fmm].valueInteger = 1
 * description = "The AU eRequesting Placer is a system that is responsible for creating diagnostic requests."
@@ -18,7 +18,7 @@ InstanceOf: ActorDefinition
 Usage: #definition
 * url = "http://hl7.org.au/fhir/ereq/ActorDefinition/au-erequesting-actor-filler"
 * name = "AUeRequestingFiller"
-* title = "AU eRequesting Filler"
+* title = "AU eRequesting Filler Actor"
 * status = #active
 * extension[http://hl7.org/fhir/StructureDefinition/structuredefinition-fmm].valueInteger = 1
 * description = "The AU eRequesting Filler is a system that is responsible for finding and retrieving diagnostic request fulfilments so that service providers can fulfil them."
@@ -33,7 +33,7 @@ InstanceOf: ActorDefinition
 Usage: #definition
 * url = "http://hl7.org.au/fhir/ereq/ActorDefinition/au-erequesting-actor-patient"
 * name = "AUeRequestingPatient"
-* title = "AU eRequesting Patient"
+* title = "AU eRequesting Patient Actor"
 * status = #active
 * extension[http://hl7.org/fhir/StructureDefinition/structuredefinition-fmm].valueInteger = 1
 * description = "A system that allows patients or their representatives to view diagnostic requests and fulfilment of diagnostic requests."
@@ -48,7 +48,7 @@ InstanceOf: ActorDefinition
 Usage: #definition
 * url = "http://hl7.org.au/fhir/ereq/ActorDefinition/au-erequesting-actor-server"
 * name = "AUeRequestingServer"
-* title = "AU eRequesting Server"
+* title = "AU eRequesting Server Actor"
 * status = #active
 * extension[http://hl7.org/fhir/StructureDefinition/structuredefinition-fmm].valueInteger = 1
 * description = "The eRequesting Server is a system that accepts diagnostic service requests and makes diagnostic service requests accessible."
