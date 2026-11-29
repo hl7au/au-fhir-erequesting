@@ -43,7 +43,7 @@ A server does not tell the caller whether it knows a patient. A call with `patie
 
 The server **SHALL** evaluate the result in the following order and return the first that matches:
 
-1. **Authentication / authorisation** — return `401 Unauthorized` or `403 Forbidden` (HTTP, not a result code) before evaluating anything below: for a call with `patient` and no `requisition`, when the caller is not authorised for that patient; for any call, when the server refuses the client system.
+1. **Authentication / authorisation** — return `401 Unauthorized` or `403 Forbidden` (HTTP, not a result code) before evaluating anything below: for any call, when the client system is a filler system or another system that the server refuses; for a call with `patient` and no `requisition`, when the caller is not authorised for that patient.
 2. `requisition-not-found` — `requisition` was supplied, and it matches no order on the server, or (when `patient` was also supplied) no order for that patient.
 3. `ok` — one `bundle` for each order found, possibly none.
 
@@ -68,7 +68,7 @@ A client finds the fulfilment history of an order from the group Tasks in its `b
 
 ### Who calls this operation
 
-The caller chooses the view operation for its role: a filler booking system calls `$filler-view`, and a patient-facing client calls `$patient-view`. The caller does not state its role in a parameter. A server that authenticates client systems **SHOULD** allow `$patient-view` only to patient-facing client systems, because `$patient-view` shows which fillers hold or held the order.
+The caller chooses the view operation for its role: a filler booking system calls `$filler-view`, and a patient-facing client calls `$patient-view`. The caller does not state its role in a parameter. The server **SHALL NOT** allow a filler system to call `$patient-view`, because `$patient-view` shows which fillers hold or held the order. A filler system that calls it gets `403 Forbidden`.
 
 ### Authorisation
 
@@ -76,7 +76,7 @@ For a call with `requisition`, possession of the group identifier authorises the
 
 A patient reference is not secret in this way. For a call with `patient` and no `requisition`, the server **SHALL** authenticate the caller and **SHALL** return orders only when the caller is authorised for that patient. Otherwise it returns `401 Unauthorized` or `403 Forbidden`.
 
-The server **MAY** authenticate the client system, and **MAY** refuse a client system that it does not accept for this operation. It then returns `401 Unauthorized` or `403 Forbidden`. This IG does not choose an authentication scheme. SMART App Launch is one example.
+The server **SHALL** authenticate the client system, so that it can refuse a filler system (see [Who calls this operation](#who-calls-this-operation)). It **MAY** also refuse other client systems that it does not accept. It returns `401 Unauthorized` or `403 Forbidden`. This IG does not choose an authentication scheme. SMART App Launch is one example.
 
 ### Example response shape
 

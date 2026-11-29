@@ -1230,7 +1230,7 @@
         </extension>
         <name value="patient-view"/>
         <definition value="http://hl7.org.au/fhir/ereq/OperationDefinition/au-erequesting-patient-view"/>
-        <documentation value="Returns one Bundle for each order, found by group identifier, by patient, or both. A call by patient only requires authorisation for that patient."/>
+        <documentation value="Returns one Bundle for each order, found by group identifier, by patient, or both. A call by patient only requires authorisation for that patient. The server does not allow a filler system to call this operation."/>
       </operation>
     </resource>
     <interaction>

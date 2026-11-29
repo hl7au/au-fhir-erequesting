@@ -49,7 +49,7 @@ The `bundle` holds no Tasks, and the operation returns no fulfilment history. Th
 
 ### Who calls this operation
 
-The caller chooses the view operation for its role: a filler booking system calls `$filler-view`, and a patient-facing client calls `$patient-view`. The caller does not state its role in a parameter. A server that authenticates client systems **SHOULD** allow `$patient-view` only to patient-facing client systems, because `$patient-view` shows which fillers hold or held the order.
+The caller chooses the view operation for its role: a filler booking system calls `$filler-view`, and a patient-facing client calls `$patient-view`. The caller does not state its role in a parameter. The server **SHALL NOT** allow a filler system to call `$patient-view`, because `$patient-view` shows which fillers hold or held the order. A filler system that calls it gets `403 Forbidden`.
 
 ### Authorisation
 
