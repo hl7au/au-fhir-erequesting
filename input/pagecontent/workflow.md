@@ -77,9 +77,10 @@ The table below supplements Figure 1 by providing implementation guidance for AU
         <ul>
           <li>Indicates that the filler has declined to perform the task before beginning any work.</li>
           <li>Use the optional <code>Task.statusReason</code> to provide explanatory context for "rejected".</li>
+          <li>Exception for a group Task (<a href="StructureDefinition-au-erequesting-task-group.html">AU eRequesting Task Group</a>): when a <a href="OperationDefinition-au-erequesting-transfer.html"><code>$transfer</code></a> replaces the fulfilment, the server sets the previous group Task to "cancelled", also from "rejected". A Task Diagnostic Request or Task Communication Request in "rejected" keeps its status. See <a href="#task-codes-for-transferred-and-declined-requests">Task codes for transferred and declined requests</a>.</li>
         </ul>
       </td>
-      <td>N/A (typically a terminal state)</td>
+      <td>N/A (typically a terminal state)<br> cancelled (group Task only, by <code>$transfer</code>)</td>
     </tr>
     <tr>
       <td>cancelled</td>
@@ -90,6 +91,7 @@ The table below supplements Figure 1 by providing implementation guidance for AU
             <ul>
               <li>The placer cancels the task.</li>
               <li>The task is cancelled because it has been claimed by an alternative filler.</li>
+              <li>The server cancels the previous fulfilment when a <code>$transfer</code> moves the order to another filler. The previous group Task is always cancelled, also when it is "rejected" or "failed".</li>
             </ul>
           </li>
           <li>A task cannot be "cancelled" once it is "in-progress".</li>
@@ -139,9 +141,10 @@ The table below supplements Figure 1 by providing implementation guidance for AU
             </ul>
           </li>
           <li>Use the optional <code>Task.statusReason</code> to provide explanatory context for "failed".</li>
+          <li>Exception for a group Task (<a href="StructureDefinition-au-erequesting-task-group.html">AU eRequesting Task Group</a>): when a <a href="OperationDefinition-au-erequesting-transfer.html"><code>$transfer</code></a> replaces the fulfilment, the server sets the previous group Task to "cancelled", also from "failed". A Task Diagnostic Request or Task Communication Request in "failed" keeps its status. See <a href="#task-codes-for-transferred-and-declined-requests">Task codes for transferred and declined requests</a>.</li>
         </ul>
       </td>
-      <td>N/A (typically a terminal state)</td>
+      <td>N/A (typically a terminal state)<br> cancelled (group Task only, by <code>$transfer</code>)</td>
     </tr>
   </tbody>
 </table>
