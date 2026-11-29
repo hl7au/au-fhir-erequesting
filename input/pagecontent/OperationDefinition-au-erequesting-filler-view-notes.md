@@ -1,8 +1,8 @@
 This operation lets a **service-provider (filler) booking system** view the request side of a diagnostic order, based on the group identifier (typically a barcode). The filler uses it to judge whether it can perform the requested services before it claims the order. To take over fulfilment, the filler then uses the [$transfer](OperationDefinition-au-erequesting-transfer.html) operation.
 
-The operation returns the request resources only, with no Tasks. So a filler does not learn which other filler holds the order. A patient-facing client does not use this operation. It uses [$patient-view](OperationDefinition-au-erequesting-patient-view.html), which also returns the Tasks and the fulfilment history.
+The operation returns the request resources only, with no Tasks. So a filler does not learn which other filler holds the order. A patient-facing client does not use this operation. It uses [$patient-view](OperationDefinition-au-erequesting-patient-view.html) or [$patient-view-all](OperationDefinition-au-erequesting-patient-view-all.html), which also return the Tasks and the fulfilment history.
 
-`$filler-view` and `$patient-view` are working names. The names of the two view operations are open.
+`$filler-view`, `$patient-view` and `$patient-view-all` are working names. The names of the view operations are open.
 
 The operation is defined on ServiceRequest (`POST [base]/ServiceRequest/$filler-view`), because it returns request resources. To decide the result, the server checks the Tasks of the current fulfilment, but it does not return them.
 
@@ -17,7 +17,7 @@ The operation is defined on ServiceRequest (`POST [base]/ServiceRequest/$filler-
 
 ### Result codes
 
-`result` is always returned. Its codes come from the [AU eRequesting Request Operation Result](CodeSystem-au-erequesting-request-operation-result.html) code system, which `$patient-view` and `$transfer` also use.
+`result` is always returned. Its codes come from the [AU eRequesting Request Operation Result](CodeSystem-au-erequesting-request-operation-result.html) code system, which `$patient-view`, `$patient-view-all` and `$transfer` also use.
 
 | Code | Display | Description |
 |------|---------|-------------|
@@ -49,7 +49,7 @@ The `bundle` holds no Tasks, and the operation returns no fulfilment history. Th
 
 ### Who calls this operation
 
-The caller chooses the view operation for its role: a filler booking system calls `$filler-view`, and a patient-facing client calls `$patient-view`. The caller does not state its role in a parameter. The server **SHALL NOT** allow a filler system to call `$patient-view`, because `$patient-view` shows which fillers hold or held the order. A filler system that calls it gets `403 Forbidden`.
+The caller chooses the view operation for its role: a filler booking system calls `$filler-view`, and a patient-facing client calls `$patient-view` or `$patient-view-all`. The caller does not state its role in a parameter. The server **SHALL NOT** allow a filler system to call `$patient-view` or `$patient-view-all`, because they show which fillers hold or held the order. A filler system that calls one of them gets `403 Forbidden`.
 
 ### Authorisation
 

@@ -966,7 +966,15 @@
         </extension>
         <name value="patient-view"/>
         <definition value="http://hl7.org.au/fhir/ereq/OperationDefinition/au-erequesting-patient-view"/>
-        <documentation value="A patient-facing client calls this operation to view orders and their fulfilment, by group identifier or by patient."/>
+        <documentation value="A patient-facing client calls this operation to view one order and its fulfilment, with the group identifier from the patient's token."/>
+      </operation>
+      <operation>
+        <extension url="http://hl7.org/fhir/StructureDefinition/capabilitystatement-expectation">
+          <valueCode value="SHOULD"/>
+        </extension>
+        <name value="patient-view-all"/>
+        <definition value="http://hl7.org.au/fhir/ereq/OperationDefinition/au-erequesting-patient-view-all"/>
+        <documentation value="A patient-facing client that is authorised for the patient calls this operation to view all orders of the patient."/>
       </operation>
     </resource>		 
   </rest>

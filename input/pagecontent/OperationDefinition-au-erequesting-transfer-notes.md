@@ -59,7 +59,7 @@ The operation returns a `result` Coding describing the outcome and, where applic
 | in | requisition | Identifier | 1..1 | The group identifier for the request, typically the barcode. |
 | in | organization | Reference([AU eRequesting Organization](StructureDefinition-au-erequesting-organization.html)) | 1..1 | The organisation that will assume fulfilment of the request. |
 | out | groupTask | Reference([AU eRequesting Task Group](StructureDefinition-au-erequesting-task-group.html)) | 0..1 | For `ok`, the new group Task. For `already-fulfiller`, the existing group Task of the provided organisation. Absent for all other result codes. |
-| out | result | Coding | 1..1 | Outcome of the transfer attempt, bound to the [Transfer Result](ValueSet-au-erequesting-transfer-result.html) value set. The codes come from the [AU eRequesting Request Operation Result](CodeSystem-au-erequesting-request-operation-result.html) code system, which `$patient-view` and `$filler-view` also use. |
+| out | result | Coding | 1..1 | Outcome of the transfer attempt, bound to the [Transfer Result](ValueSet-au-erequesting-transfer-result.html) value set. The codes come from the [AU eRequesting Request Operation Result](CodeSystem-au-erequesting-request-operation-result.html) code system, which `$patient-view`, `$patient-view-all` and `$filler-view` also use. |
 {: .table-bordered}
 
 ### Result codes
@@ -139,7 +139,7 @@ The server **MAY** authenticate the client system, and **MAY** refuse a client s
 A later version may allow part of a request to move to a different filler, for example when a filler declines one test for a capability gap, or when a specialised laboratory performs some tests. Partial fulfilment must account for:
 
 - **The request list.** An additional input parameter names the requests to move. A candidate is `requestIdentifier` (Identifier 0..*), matched against `ServiceRequest.identifier:placer`. CommunicationRequest components carry only the group identifier, so they have no per-component identifier.
-- **Co-existing fulfilments for one order.** Several fulfilments can be active for one request at the same time. The placer and `$patient-view` need a rule for which group Task is current, and the placer must be able to follow several fillers.
+- **Co-existing fulfilments for one order.** Several fulfilments can be active for one request at the same time. The placer, `$patient-view` and `$patient-view-all` need a rule for which group Task is current, and the placer must be able to follow several fillers.
 - **The group identifier.** The group identifier (PGN) identifies the request, and today it is shared by the request's one active fulfilment. With co-existing fulfilments, the role and uniqueness of the group identifier must be decided, together with how each fulfilment is identified.
 - **Per-request result codes.** Candidates are `partial-transfer`, `nothing-to-transfer`, `placer-identifier-not-found` and a code for a named request that is not eligible.
 - **Filler decline for part of a request.** How a filler declines some tests (with `service-not-available`) and passes only those tests to another filler.
