@@ -4,6 +4,8 @@ The operation returns the request resources only, with no Tasks. So a filler doe
 
 `$filler-view` and `$patient-view` are working names. The names of the two view operations are open.
 
+The operation is defined on ServiceRequest (`POST [base]/ServiceRequest/$filler-view`), because it returns request resources. To decide the result, the server checks the Tasks of the current fulfilment, but it does not return them.
+
 ### Parameters
 
 | Direction | Name | Type | Card. | Description |

@@ -14,7 +14,7 @@ Usage: #definition
 * publisher = "HL7 Australia"
 * description = "View the request side of a diagnostic order based on a scanned group identifier (typically a barcode). For filler booking systems. Returns the request resources only, with no Tasks."
 * code = #filler-view
-* resource = #Task
+* resource = #ServiceRequest
 * system = false
 * type = true
 * instance = false
