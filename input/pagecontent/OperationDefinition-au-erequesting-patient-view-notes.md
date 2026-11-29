@@ -23,7 +23,7 @@ The caller **SHALL** supply `requisition`, `patient`, or both. A call with neith
 - **`patient` only:** the server returns every order for this patient. With `active` = `true`, it returns only the active orders.
 - **Both:** the server returns the order with this group identifier only if the order is for this patient. Otherwise the result is `requisition-not-found`.
 
-An order is **not active** when every ServiceRequest of the order has status `revoked`, `completed` or `entered-in-error`, or when every Task Diagnostic Request in the current fulfilment (other than those for a revoked ServiceRequest) has status `completed`. All other orders are active. The Task statuses are part of the rule because the placer is not required to set `ServiceRequest.status` to `completed`.
+An order is **not active** when every ServiceRequest of the order has status `revoked`, `completed` or `entered-in-error`, or when the current fulfilment has at least one Task Diagnostic Request (other than those for a revoked ServiceRequest) and every such Task Diagnostic Request has status `completed`. All other orders are active. The Task statuses are part of the rule because the placer is not required to set `ServiceRequest.status` to `completed`.
 
 ### Result codes
 

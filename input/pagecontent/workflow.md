@@ -241,7 +241,7 @@ The [`$transfer`](OperationDefinition-au-erequesting-transfer.html) operation mo
 | `service-not-available` | (not used as a tag) | Applied by a filler that cannot perform the requested service (capability gap). The service cannot be performed here but may be performed elsewhere. Distinct from `request-data-issue`, which signals data the placer must correct. | rejected (before the filler accepts), failed (after work has started) |
 {: .table-bordered}
 
-In the previous fulfilment Task set, the group Task and each Task with status `requested`, `received` or `accepted` are cancelled with businessStatus `request-transferred`, to convey that they were cancelled because the request was transferred. For this use, `request-transferred` replaces the `request-claimed` code in the table above. Tasks with status `rejected` or `failed` keep their status. A filler does not set a Task to `cancelled`.
+In the previous fulfilment Task set, the group Task is always cancelled with businessStatus `request-transferred`, also when it is `rejected` or `failed`, so that it is never current after a transfer. Each other Task with status `requested`, `received` or `accepted` is cancelled with the same businessStatus, to convey that it was cancelled because the request was transferred. For this use, `request-transferred` replaces the `request-claimed` code in the table above. Other Tasks with status `rejected` or `failed` keep their status. A filler does not set a Task to `cancelled`.
 
 When the new filler accepts the request, `transferred-request` is no longer relevant and is expected to be cleared, as for any other businessStatus.
 

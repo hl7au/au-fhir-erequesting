@@ -39,8 +39,10 @@ When the result is `ok`, the server **SHALL** make the following changes transac
   - `Task.authoredOn` = the time of the transfer
   - for a Task Diagnostic Request or Task Communication Request, `Task.partOf` = the new group Task.
 - The previous fulfilment Task set is cancelled:
-  - The group Task, and each Task in it with status `requested`, `received` or `accepted`, is set to `Task.status` = `cancelled` with `Task.businessStatus` = `request-transferred`. For this use, `request-transferred` replaces `request-claimed` from the [AU eRequesting Task Business Status](ValueSet-au-erequesting-task-businessstatus.html) value set.
-  - A Task with status `rejected` or `failed` keeps its status, because these are terminal states.
+  - The group Task is always set to `Task.status` = `cancelled` with `Task.businessStatus` = `request-transferred`, whatever its status, including `rejected` or `failed`. So the previous group Task is never current after a transfer. This is the only case in which a group Task leaves `rejected` or `failed`: the group Task coordinates the fulfilment, and its cancellation shows that a new fulfilment replaced it.
+  - Each Task Diagnostic Request and Task Communication Request with status `requested`, `received` or `accepted` is set to `Task.status` = `cancelled` with `Task.businessStatus` = `request-transferred`.
+  - For this use, `request-transferred` replaces `request-claimed` from the [AU eRequesting Task Business Status](ValueSet-au-erequesting-task-businessstatus.html) value set.
+  - A Task Diagnostic Request or Task Communication Request with status `rejected` or `failed` keeps its status, because these are terminal states.
   - Every Task in the previous set gets `Task.meta.tag` `request-transferred`, so the same lineage applies to the prior tasks.
 - The placer's ServiceRequests do not change.
 
