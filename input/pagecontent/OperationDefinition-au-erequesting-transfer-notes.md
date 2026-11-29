@@ -27,11 +27,11 @@ This rule is the same for pathology and imaging.
 
 When the result is `ok`, the server **SHALL** make the following changes transactionally (all or none): if any change fails, the server **SHALL** make none of them. This does not require a FHIR transaction Bundle. The IG does not specify how the server makes the changes. The server **SHALL** process concurrent `$transfer` calls for the same requisition one at a time, so a later call sees the result of an earlier one (for example `already-fulfiller` or `fulfilment-active-elsewhere`).
 
-- A new fulfilment Task set is created for the transferring organisation. It is a new copy of the Tasks in the previous fulfilment, whether or not a previous filler owned them:
-  - a copy of the group Task, conforming to [AU eRequesting Task Group](StructureDefinition-au-erequesting-task-group.html);
-  - a copy of each Task Diagnostic Request, conforming to [AU eRequesting Task Diagnostic Request](StructureDefinition-au-erequesting-task-diagnosticrequest.html), except a Task Diagnostic Request for a ServiceRequest that is `revoked`;
-  - a copy of each Task Communication Request, conforming to [AU eRequesting Task Communication Request](StructureDefinition-au-erequesting-task-communicationrequest.html).
-- Each copy keeps the elements that came from the placer's request, for example `Task.groupIdentifier` (the requisition), `Task.for`, `Task.requester` and `Task.focus`. It does not keep the state that the previous filler recorded, for example `Task.statusReason`, `Task.output` or the previous `Task.businessStatus`. Each copy has:
+- A new fulfilment Task set is created for the transferring organisation. The server builds it from the placer's order, not from the previous fulfilment Task set:
+  - one group Task, conforming to [AU eRequesting Task Group](StructureDefinition-au-erequesting-task-group.html);
+  - one Task Diagnostic Request, conforming to [AU eRequesting Task Diagnostic Request](StructureDefinition-au-erequesting-task-diagnosticrequest.html), for each ServiceRequest in the order that is not `revoked`;
+  - one Task Communication Request, conforming to [AU eRequesting Task Communication Request](StructureDefinition-au-erequesting-task-communicationrequest.html), for each CommunicationRequest in the order.
+- The server populates each Task from the placer's resources, for example `Task.groupIdentifier` (the requisition), `Task.for`, `Task.requester` and `Task.focus`. No state that a previous filler recorded goes into the new set, for example `Task.statusReason`, `Task.output` or a previous `Task.businessStatus`. Each Task in the new set has:
   - `Task.status` = `requested`
   - `Task.owner` = the `organization` parameter
   - `Task.businessStatus` = `request-transferred` (defined in the [AU eRequesting Transfer Task Codes](CodeSystem-au-erequesting-transfer-task-codes.html) code system)
