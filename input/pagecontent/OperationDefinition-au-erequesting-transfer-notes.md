@@ -8,7 +8,7 @@ Transfer applies symmetrically to pathology and imaging. Internal hand-offs that
 
 The **current fulfilment** of a request is the newest group Task (conforming to [AU eRequesting Task Group](StructureDefinition-au-erequesting-task-group.html)) for the requisition, together with the Task Diagnostic Requests and Task Communication Requests that are `partOf` it. The newest group Task is the one with the latest `Task.authoredOn`.
 
-A request has several group Tasks over time if it is transferred more than once. Each `$transfer` creates a new group Task with `Task.authoredOn` = the time of the transfer, so only the newest group Task is current. The status and businessStatus of a group Task do not decide whether it is current. For example, when the placer cancels the request after a transfer, the newest group Task is `cancelled` with `Task.businessStatus` = `request-cancelled-placer`, and later `cancel-handled`, but it is still the current fulfilment.
+A request has several group Tasks over time if it is transferred more than once. Each `$transfer` creates a new group Task with `Task.authoredOn` = the time of the transfer, so only the newest group Task is current. The server **SHALL** set `Task.authoredOn` of the new group Task later than `Task.authoredOn` of every earlier group Task of the order, so that the rule also holds when an earlier value is later than the time of the transfer. The status and businessStatus of a group Task do not decide whether it is current. For example, when the placer cancels the request after a transfer, the newest group Task is `cancelled` with `Task.businessStatus` = `request-cancelled-placer`, and later `cancel-handled`, but it is still the current fulfilment.
 
 ### Transfer eligibility
 
@@ -38,7 +38,7 @@ When the result is `ok`, the server **SHALL** make the following changes transac
   - `Task.owner` = the `organization` parameter
   - `Task.businessStatus` = `transferred-request` (defined in the [AU eRequesting Transfer Task Codes](CodeSystem-au-erequesting-transfer-task-codes.html) code system)
   - `Task.meta.tag` includes `request-transferred`, so the lineage of the transferred request can be queried across versions
-  - `Task.authoredOn` = the time of the transfer
+  - `Task.authoredOn` = the time of the transfer, and for the group Task later than that of every earlier group Task of the order (see [Current fulfilment](#current-fulfilment))
   - for a Task Diagnostic Request or Task Communication Request, `Task.partOf` = the new group Task.
 - The previous fulfilment Task set is cancelled:
   - The group Task is always set to `Task.status` = `cancelled` with `Task.businessStatus` = `request-transferred`, whatever its status, including `rejected` or `failed`. So the previous group Task is never current after a transfer. This is the only case in which a group Task leaves `rejected` or `failed`: the group Task coordinates the fulfilment, and its cancellation shows that a new fulfilment replaced it.
