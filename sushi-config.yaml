@@ -95,6 +95,8 @@ pages:
       title: Artefacts Summary
     profiles-and-extensions.md:
     terminology.md:
+    operations.md:
+      title: Operations
     capability-statements.md: 
       title: Actors and Capabilities
   examples.md:
