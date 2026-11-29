@@ -974,7 +974,7 @@
         </extension>
         <name value="patient-view-all"/>
         <definition value="http://hl7.org.au/fhir/ereq/OperationDefinition/au-erequesting-patient-view-all"/>
-        <documentation value="A patient-facing client that is authorised for the patient calls this operation to view all orders of the patient."/>
+        <documentation value="A patient-facing client that is authorised for the patient calls this operation, with a Patient resource that holds the details it knows, to view all orders of the patient."/>
       </operation>
     </resource>		 
   </rest>
