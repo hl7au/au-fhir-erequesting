@@ -231,15 +231,19 @@ The following table outlines the recommended mapping between [AU eRequesting Tas
 
 #### Task codes for transferred and declined requests
 
-The [`$transfer`](OperationDefinition-au-erequesting-transfer.html) operation moves the whole fulfilment of a request to the transferring organisation. It creates a new fulfilment Task set and cancels the previous one, so only one fulfilment is active for a request at any time. The [AU eRequesting Transfer Task Codes](CodeSystem-au-erequesting-transfer-task-codes.html) code system defines two supplementary codes used by the workflow:
+The [`$transfer`](OperationDefinition-au-erequesting-transfer.html) operation moves the whole fulfilment of a request to the transferring organisation. It creates a new fulfilment Task set and cancels the previous one, so only one fulfilment is active for a request at any time. The [AU eRequesting Transfer Task Codes](CodeSystem-au-erequesting-transfer-task-codes.html) code system defines four supplementary codes used by the workflow:
 
 | Code | As Task.meta.tag | As Task.businessStatus | Relationship to Task.status |
 |------|------------------|------------------------|-----------------------------|
-| `request-transferred` | Applied to both the new fulfilment Task set and the previous fulfilment Task set, so the transfer lineage of a request can be traced across resource versions. | Applied to the new fulfilment Task set. | requested |
+| `directed-request` | (not used as a tag) | Applied by the placer when it directs the request to a named filler. | requested |
+| `transferred-request` | (not used as a tag) | Applied by the server to the new fulfilment Task set. | requested |
+| `request-transferred` | Applied to both the new fulfilment Task set and the previous fulfilment Task set, so the transfer lineage of a request can be traced across resource versions. | Applied by the server to the Tasks in the previous fulfilment Task set that it cancels. | cancelled |
 | `service-not-available` | (not used as a tag) | Applied by a filler that cannot perform the requested service (capability gap). The service cannot be performed here but may be performed elsewhere. Distinct from `request-data-issue`, which signals data the placer must correct. | rejected (before the filler accepts), failed (after work has started) |
 {: .table-bordered}
 
-In the previous fulfilment Task set, the group Task and each Task with status `requested`, `received` or `accepted` are cancelled with the existing `request-claimed` businessStatus, to convey that they were cancelled because the request was reassigned. Tasks with status `rejected` or `failed` keep their status. A filler does not set a Task to `cancelled`.
+In the previous fulfilment Task set, the group Task and each Task with status `requested`, `received` or `accepted` are cancelled with businessStatus `request-transferred`, to convey that they were cancelled because the request was transferred. For this use, `request-transferred` replaces the `request-claimed` code in the table above. Tasks with status `rejected` or `failed` keep their status. A filler does not set a Task to `cancelled`.
+
+When the new filler accepts the request, `transferred-request` is no longer relevant and is expected to be cleared, as for any other businessStatus.
 
 The `service-not-available` code is the trigger that allows a patient to present a request to an alternative filler. It applies to pathology and imaging fillers alike.
 

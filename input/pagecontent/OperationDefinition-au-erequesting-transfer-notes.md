@@ -34,12 +34,12 @@ When the result is `ok`, the server **SHALL** make the following changes transac
 - The server populates each Task from the placer's resources, for example `Task.groupIdentifier` (the requisition), `Task.for`, `Task.requester` and `Task.focus`. No state that a previous filler recorded goes into the new set, for example `Task.statusReason`, `Task.output` or a previous `Task.businessStatus`. Each Task in the new set has:
   - `Task.status` = `requested`
   - `Task.owner` = the `organization` parameter
-  - `Task.businessStatus` = `request-transferred` (defined in the [AU eRequesting Transfer Task Codes](CodeSystem-au-erequesting-transfer-task-codes.html) code system)
+  - `Task.businessStatus` = `transferred-request` (defined in the [AU eRequesting Transfer Task Codes](CodeSystem-au-erequesting-transfer-task-codes.html) code system)
   - `Task.meta.tag` includes `request-transferred`, so the lineage of the transferred request can be queried across versions
   - `Task.authoredOn` = the time of the transfer
   - for a Task Diagnostic Request or Task Communication Request, `Task.partOf` = the new group Task.
 - The previous fulfilment Task set is cancelled:
-  - The group Task, and each Task in it with status `requested`, `received` or `accepted`, is set to `Task.status` = `cancelled` with `Task.businessStatus` = `request-claimed` (the existing AU eRequesting business status for tasks cancelled due to reassignment by another filler).
+  - The group Task, and each Task in it with status `requested`, `received` or `accepted`, is set to `Task.status` = `cancelled` with `Task.businessStatus` = `request-transferred`. For this use, `request-transferred` replaces `request-claimed` from the [AU eRequesting Task Business Status](ValueSet-au-erequesting-task-businessstatus.html) value set.
   - A Task with status `rejected` or `failed` keeps its status, because these are terminal states.
   - Every Task in the previous set gets `Task.meta.tag` `request-transferred`, so the same lineage applies to the prior tasks.
 - The placer's ServiceRequests do not change.
