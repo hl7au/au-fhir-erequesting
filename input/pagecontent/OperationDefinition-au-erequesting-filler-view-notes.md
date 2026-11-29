@@ -1,8 +1,8 @@
 This operation lets a **service-provider (filler) booking system** view the request side of a diagnostic order, based on the group identifier (typically a barcode). The filler uses it to judge whether it can perform the requested services before it claims the order. To take over fulfilment, the filler then uses the [$transfer](OperationDefinition-au-erequesting-transfer.html) operation.
 
-The operation returns the request resources only, with no Tasks. So a filler does not learn which other filler holds the order. A patient-facing client does not use this operation. It uses [$view-order](OperationDefinition-au-erequesting-view-order.html), which also returns the Tasks and the fulfilment history.
+The operation returns the request resources only, with no Tasks. So a filler does not learn which other filler holds the order. A patient-facing client does not use this operation. It uses [$patient-view](OperationDefinition-au-erequesting-patient-view.html), which also returns the Tasks and the fulfilment history.
 
-`$view-request` and `$view-order` are working names. The names of the two view operations are open.
+`$filler-view` and `$patient-view` are working names. The names of the two view operations are open.
 
 ### Parameters
 
@@ -10,7 +10,7 @@ The operation returns the request resources only, with no Tasks. So a filler doe
 |-----------|------|------|-------|-------------|
 | in | requisition | Identifier | 1..1 | The group identifier for the order, typically the barcode. |
 | out | bundle | Bundle | 0..1 | A Bundle of type `collection` that holds the request resources of the order. It holds no Tasks. Returned only when `result` is `ok`. |
-| out | result | Coding | 1..1 | Outcome of the view attempt, bound to the [View Request Result](ValueSet-au-erequesting-view-request-result.html) value set. |
+| out | result | Coding | 1..1 | Outcome of the view attempt, bound to the [Filler View Result](ValueSet-au-erequesting-filler-view-result.html) value set. |
 {: .table-bordered}
 
 ### Caller's organisation
@@ -19,7 +19,7 @@ The **caller's organisation** is the filler organisation that the caller's autho
 
 ### Result codes
 
-`result` is always returned. Its codes come from the [AU eRequesting Request Operation Result](CodeSystem-au-erequesting-request-operation-result.html) code system, which `$view-order` and `$transfer` also use.
+`result` is always returned. Its codes come from the [AU eRequesting Request Operation Result](CodeSystem-au-erequesting-request-operation-result.html) code system, which `$patient-view` and `$transfer` also use.
 
 | Code | Display | Description |
 |------|---------|-------------|
@@ -52,7 +52,7 @@ The `bundle` holds no Tasks, and the operation returns no fulfilment history. Th
 
 ### Who calls this operation
 
-The server decides from the caller's authorisation which view operation the caller may use. A caller bound to a filler organisation may call `$view-request`. A caller in patient context uses `$view-order`. The caller does not state its own role in a parameter.
+The server decides from the caller's authorisation which view operation the caller may use. A caller bound to a filler organisation may call `$filler-view`. A caller in patient context uses `$patient-view`. The caller does not state its own role in a parameter.
 
 ### Authentication and authorisation
 

@@ -1,19 +1,19 @@
-Instance: au-erequesting-view-request
+Instance: au-erequesting-filler-view
 InstanceOf: OperationDefinition
-Title: "AU eRequesting View Diagnostic Request"
-Description: "Operation that allows a service-provider (filler) booking system to view the request side of a diagnostic order based on a group identifier (typically a barcode), to judge whether it can perform the requested services before it takes over fulfilment with the [transfer](OperationDefinition-au-erequesting-transfer.html) operation. It returns the request resources only, with no Tasks, so a filler does not learn which other filler holds the order. It is refused when another organisation has started or completed work on the order. A patient-facing client uses the [view-order](OperationDefinition-au-erequesting-view-order.html) operation instead. `view-request` is a working name."
+Title: "AU eRequesting Filler View"
+Description: "Operation that allows a service-provider (filler) booking system to view the request side of a diagnostic order based on a group identifier (typically a barcode), to judge whether it can perform the requested services before it takes over fulfilment with the [transfer](OperationDefinition-au-erequesting-transfer.html) operation. It returns the request resources only, with no Tasks, so a filler does not learn which other filler holds the order. It is refused when another organisation has started or completed work on the order. A patient-facing client uses the [patient-view](OperationDefinition-au-erequesting-patient-view.html) operation instead. `filler-view` is a working name."
 Usage: #definition
 * extension[http://hl7.org/fhir/StructureDefinition/structuredefinition-fmm].valueInteger = 0
-* url = "http://hl7.org.au/fhir/ereq/OperationDefinition/au-erequesting-view-request"
-* name = "AUeRequestingViewRequest"
-* title = "AU eRequesting View Diagnostic Request"
+* url = "http://hl7.org.au/fhir/ereq/OperationDefinition/au-erequesting-filler-view"
+* name = "AUeRequestingFillerView"
+* title = "AU eRequesting Filler View"
 * status = #active
 * kind = #operation
 * affectsState = false
 * date = "2026-05-01"
 * publisher = "HL7 Australia"
 * description = "View the request side of a diagnostic order based on a scanned group identifier (typically a barcode). For filler booking systems. Returns the request resources only, with no Tasks."
-* code = #view-request
+* code = #filler-view
 * resource = #Task
 * system = false
 * type = true
@@ -40,4 +40,4 @@ Usage: #definition
   * documentation = "The outcome of the view attempt: `ok`; `requisition-not-found` when no order matches the supplied identifier; `fulfilment-active-elsewhere` or `fulfilment-completed` when another organisation holds the current fulfilment and has started or completed work. Authentication and authorisation failures are returned as HTTP `401` or `403`."
   * type = #Coding
   * binding.strength = #required
-  * binding.valueSet = "http://hl7.org.au/fhir/ereq/ValueSet/au-erequesting-view-request-result"
+  * binding.valueSet = "http://hl7.org.au/fhir/ereq/ValueSet/au-erequesting-filler-view-result"

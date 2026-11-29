@@ -1,19 +1,19 @@
-Instance: au-erequesting-view-order
+Instance: au-erequesting-patient-view
 InstanceOf: OperationDefinition
-Title: "AU eRequesting View Diagnostic Order"
-Description: "Operation that allows a patient-facing client, such as a patient portal or patient agent, to view a diagnostic order and its fulfilment history based on a group identifier (typically a barcode). It returns the request resources, the Tasks of the current fulfilment, and every filler that has held the order. A filler uses the [view-request](OperationDefinition-au-erequesting-view-request.html) operation instead. `view-order` is a working name."
+Title: "AU eRequesting Patient View"
+Description: "Operation that allows a patient-facing client, such as a patient portal or patient agent, to view a diagnostic order and its fulfilment history based on a group identifier (typically a barcode). It returns the request resources, the Tasks of the current fulfilment, and every filler that has held the order. A filler uses the [filler-view](OperationDefinition-au-erequesting-filler-view.html) operation instead. `patient-view` is a working name."
 Usage: #definition
 * extension[http://hl7.org/fhir/StructureDefinition/structuredefinition-fmm].valueInteger = 0
-* url = "http://hl7.org.au/fhir/ereq/OperationDefinition/au-erequesting-view-order"
-* name = "AUeRequestingViewOrder"
-* title = "AU eRequesting View Diagnostic Order"
+* url = "http://hl7.org.au/fhir/ereq/OperationDefinition/au-erequesting-patient-view"
+* name = "AUeRequestingPatientView"
+* title = "AU eRequesting Patient View"
 * status = #active
 * kind = #operation
 * affectsState = false
 * date = "2026-05-01"
 * publisher = "HL7 Australia"
 * description = "View a diagnostic order based on a scanned group identifier (typically a barcode). For patient-facing clients. Returns the request resources, the current fulfilment Tasks and a fulfilment history grouped by filler organisation."
-* code = #view-order
+* code = #patient-view
 * resource = #Task
 * system = false
 * type = true
@@ -67,4 +67,4 @@ Usage: #definition
   * documentation = "The outcome of the view attempt: `ok`, or `requisition-not-found` when no order matches the supplied identifier. Authentication and authorisation failures are returned as HTTP `401` or `403`."
   * type = #Coding
   * binding.strength = #required
-  * binding.valueSet = "http://hl7.org.au/fhir/ereq/ValueSet/au-erequesting-view-order-result"
+  * binding.valueSet = "http://hl7.org.au/fhir/ereq/ValueSet/au-erequesting-patient-view-result"

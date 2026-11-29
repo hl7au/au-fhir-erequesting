@@ -1,8 +1,8 @@
 This operation lets a **patient-facing client**, such as a patient portal or a patient agent, view a diagnostic order and its fulfilment history, based on the group identifier (typically a barcode). The patient has been issued a token (group identifier / barcode) for the order.
 
-A filler booking system does not use this operation. It uses [$view-request](OperationDefinition-au-erequesting-view-request.html), which returns the request side of the order only.
+A filler booking system does not use this operation. It uses [$filler-view](OperationDefinition-au-erequesting-filler-view.html), which returns the request side of the order only.
 
-`$view-order` and `$view-request` are working names. The names of the two view operations are open.
+`$patient-view` and `$filler-view` are working names. The names of the two view operations are open.
 
 ### Parameters
 
@@ -11,7 +11,7 @@ A filler booking system does not use this operation. It uses [$view-request](Ope
 | in | requisition | Identifier | 1..1 | The group identifier for the order, typically the barcode. |
 | out | bundle | Bundle | 0..1 | A Bundle of type `collection` that holds the resources of the order and the Tasks of the current fulfilment. Returned only when `result` is `ok`. |
 | out | providerHistory | (part) | 0..1 | Fulfilment history of this order, grouped by filler organisation. Returned only when `result` is `ok`. |
-| out | result | Coding | 1..1 | Outcome of the view attempt, bound to the [View Order Result](ValueSet-au-erequesting-view-order-result.html) value set. |
+| out | result | Coding | 1..1 | Outcome of the view attempt, bound to the [Patient View Result](ValueSet-au-erequesting-patient-view-result.html) value set. |
 {: .table-bordered}
 
 `bundle` and `providerHistory` are returned together when `result` is `ok`.
@@ -22,7 +22,7 @@ A patient-keyed form of this operation is open for discussion. In that form, a `
 
 ### Result codes
 
-`result` is always returned. Its codes come from the [AU eRequesting Request Operation Result](CodeSystem-au-erequesting-request-operation-result.html) code system, which `$view-request` and `$transfer` also use, so a caller branches on one Coding for all three operations.
+`result` is always returned. Its codes come from the [AU eRequesting Request Operation Result](CodeSystem-au-erequesting-request-operation-result.html) code system, which `$filler-view` and `$transfer` also use, so a caller branches on one Coding for all three operations.
 
 | Code | Display | Description |
 |------|---------|-------------|
@@ -62,7 +62,7 @@ These resources conform to the same AU eRequesting profiles as in the submitted 
 
 ### Who calls this operation
 
-The server decides from the caller's authorisation which view operation the caller may use. A caller in patient context (for example with `patient/` scopes) may call `$view-order`. A caller bound to a filler organisation uses `$view-request`. The caller does not state its own role in a parameter.
+The server decides from the caller's authorisation which view operation the caller may use. A caller in patient context (for example with `patient/` scopes) may call `$patient-view`. A caller bound to a filler organisation uses `$filler-view`. The caller does not state its own role in a parameter.
 
 ### Authentication and authorisation
 
