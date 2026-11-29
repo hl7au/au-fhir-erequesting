@@ -61,8 +61,8 @@ These resources conform to the same AU eRequesting profiles as in the submitted 
 
 A client finds the fulfilment history of an order from the group Tasks in its `bundle`:
 
-- The group Task of the current fulfilment is the one that a transfer has not cancelled. See [current fulfilment](OperationDefinition-au-erequesting-transfer.html#current-fulfilment).
-- A group Task that a transfer cancelled has `Task.status` = `cancelled` and the `Task.meta.tag` `request-transferred`.
+- The group Task of the current fulfilment is the newest group Task (latest `Task.authoredOn`). See [current fulfilment](OperationDefinition-au-erequesting-transfer.html#current-fulfilment).
+- Each other group Task is an earlier fulfilment that a transfer replaced. A transfer always sets it to `Task.status` = `cancelled` and gives it the `Task.meta.tag` `request-transferred`.
 - `Task.owner` of each group Task references a filler Organization in the `bundle`. The client takes the name of the filler from `Organization.name`.
 - A group Task with no owner (an unassigned order) shows no filler.
 

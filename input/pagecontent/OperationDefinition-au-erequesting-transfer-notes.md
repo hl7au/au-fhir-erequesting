@@ -6,7 +6,9 @@ Transfer applies symmetrically to pathology and imaging. Internal hand-offs that
 
 ### Current fulfilment
 
-The **current fulfilment** of a request is the group Task (conforming to [AU eRequesting Task Group](StructureDefinition-au-erequesting-task-group.html)) for the requisition that has not been cancelled by a transfer, together with the Task Diagnostic Requests and Task Communication Requests that are `partOf` it. A request has several group Tasks over time if it is transferred more than once, but only one of them is current.
+The **current fulfilment** of a request is the newest group Task (conforming to [AU eRequesting Task Group](StructureDefinition-au-erequesting-task-group.html)) for the requisition, together with the Task Diagnostic Requests and Task Communication Requests that are `partOf` it. The newest group Task is the one with the latest `Task.authoredOn`.
+
+A request has several group Tasks over time if it is transferred more than once. Each `$transfer` creates a new group Task with `Task.authoredOn` = the time of the transfer, so only the newest group Task is current. The status and businessStatus of a group Task do not decide whether it is current. For example, when the placer cancels the request after a transfer, the newest group Task is `cancelled` with `Task.businessStatus` = `request-cancelled-placer`, and later `cancel-handled`, but it is still the current fulfilment.
 
 ### Transfer eligibility
 
