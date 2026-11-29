@@ -768,6 +768,14 @@
           <valueCode value="SHOULD"/>
         </extension>
       </referencePolicy> -->
+      <operation>
+        <extension url="http://hl7.org/fhir/StructureDefinition/capabilitystatement-expectation">
+          <valueCode value="SHOULD"/>
+        </extension>
+        <name value="filler-view"/>
+        <definition value="http://hl7.org.au/fhir/ereq/OperationDefinition/au-erequesting-filler-view"/>
+        <documentation value="A filler booking system calls this operation to view the request side of an order before it takes it over."/>
+      </operation>
     </resource>
     <!-- TASK -->
     <resource>
@@ -966,6 +974,14 @@
         <valueCode value="MAY"/>
         </extension>
       </searchRevInclude>
+      <operation>
+        <extension url="http://hl7.org/fhir/StructureDefinition/capabilitystatement-expectation">
+          <valueCode value="SHOULD"/>
+        </extension>
+        <name value="transfer"/>
+        <definition value="http://hl7.org.au/fhir/ereq/OperationDefinition/au-erequesting-transfer"/>
+        <documentation value="A filler calls this operation to take over fulfilment of the whole order, with the group identifier that the patient presents."/>
+      </operation>
     </resource>
     <interaction>
       <extension url="http://hl7.org/fhir/StructureDefinition/capabilitystatement-expectation">
