@@ -1,7 +1,7 @@
 Instance: au-erequesting-filler-view
 InstanceOf: OperationDefinition
 Title: "AU eRequesting Filler View"
-Description: "Operation that allows a service-provider (filler) booking system to view the request side of a diagnostic order based on a group identifier (typically a barcode), to judge whether it can perform the requested services before it takes over fulfilment with the [transfer](OperationDefinition-au-erequesting-transfer.html) operation. It returns the request resources only, with no Tasks, so a filler does not learn which other filler holds the order. It is refused when another organisation has started or completed work on the order. A patient-facing client uses the [patient-view](OperationDefinition-au-erequesting-patient-view.html) operation instead. `filler-view` is a working name."
+Description: "Operation that allows a service-provider (filler) booking system to view the request side of a diagnostic order based on a group identifier (typically a barcode), to judge whether it can perform the requested services before it takes over fulfilment with the [transfer](OperationDefinition-au-erequesting-transfer.html) operation. It returns the request resources only, with no Tasks, so a filler does not learn which other filler holds the order. It is refused when work on the order has started or completed. Possession of the group identifier authorises the call. A patient-facing client uses the [patient-view](OperationDefinition-au-erequesting-patient-view.html) operation instead. `filler-view` is a working name."
 Usage: #definition
 * extension[http://hl7.org/fhir/StructureDefinition/structuredefinition-fmm].valueInteger = 0
 * url = "http://hl7.org.au/fhir/ereq/OperationDefinition/au-erequesting-filler-view"
@@ -37,7 +37,7 @@ Usage: #definition
   * use = #out
   * min = 1
   * max = "1"
-  * documentation = "The outcome of the view attempt: `ok`; `requisition-not-found` when no order matches the supplied identifier; `fulfilment-active-elsewhere` or `fulfilment-completed` when another organisation holds the current fulfilment and has started or completed work. Authentication and authorisation failures are returned as HTTP `401` or `403`."
+  * documentation = "The outcome of the view attempt: `ok`; `requisition-not-found` when no order matches the supplied identifier; `fulfilment-active-elsewhere` or `fulfilment-completed` when work on the current fulfilment has started or completed. A refused client system gets HTTP `401` or `403`."
   * type = #Coding
   * binding.strength = #required
   * binding.valueSet = "http://hl7.org.au/fhir/ereq/ValueSet/au-erequesting-filler-view-result"

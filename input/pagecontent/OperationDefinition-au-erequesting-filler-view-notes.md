@@ -15,10 +15,6 @@ The operation is defined on ServiceRequest (`POST [base]/ServiceRequest/$filler-
 | out | result | Coding | 1..1 | Outcome of the view attempt, bound to the [Filler View Result](ValueSet-au-erequesting-filler-view-result.html) value set. |
 {: .table-bordered}
 
-### Caller's organisation
-
-The **caller's organisation** is the filler organisation that the caller's authorisation is bound to (for example a client with `system/` scopes registered for that organisation). The operation has no `organization` parameter. The server compares the caller's organisation with `Task.owner` of the group Task of the [current fulfilment](OperationDefinition-au-erequesting-transfer.html#current-fulfilment).
-
 ### Result codes
 
 `result` is always returned. Its codes come from the [AU eRequesting Request Operation Result](CodeSystem-au-erequesting-request-operation-result.html) code system, which `$patient-view` and `$transfer` also use.
@@ -27,24 +23,23 @@ The **caller's organisation** is the filler organisation that the caller's autho
 |------|---------|-------------|
 | ok | OK | The order was found, and the caller may view it. `bundle` is returned. |
 | requisition-not-found | Requisition not found | No order matching the supplied identifier was found. |
-| fulfilment-active-elsewhere | Fulfilment is in-progress with another organisation | An organisation that is not the caller's organisation holds the current fulfilment, and at least one Task Diagnostic Request in it has `Task.status` `in-progress` or `on-hold`. `bundle` is absent. |
-| fulfilment-completed | Fulfilment already completed | An organisation that is not the caller's organisation holds the current fulfilment, and at least one Task Diagnostic Request in it has `Task.status` `completed`. `bundle` is absent. |
+| fulfilment-active-elsewhere | Fulfilment is in-progress with another organisation | An organisation holds the current fulfilment, and at least one Task Diagnostic Request in it has `Task.status` `in-progress` or `on-hold`. `bundle` is absent. |
+| fulfilment-completed | Fulfilment already completed | At least one Task Diagnostic Request in the current fulfilment has `Task.status` `completed`. `bundle` is absent. |
 {: .table-bordered}
 
-A filler that holds the current fulfilment can always view the order, whatever the status of its Tasks. An order with no owner (an unassigned order), or an order that another organisation holds but has not started, returns `ok`. An order that the placer cancelled also returns `ok`. The caller sees its state from `ServiceRequest.status`.
+The server does not know which organisation the caller represents (see [Authorisation](#authorisation)). So the two refusals apply to every caller, including the filler that holds the current fulfilment. That filler reads its own Tasks with a normal search. An order with no owner (an unassigned order), or an order whose current fulfilment has not started, returns `ok`. An order that the placer cancelled also returns `ok`. The caller sees its state from `ServiceRequest.status`.
 
 #### Result code resolution order
 
 The server **SHALL** evaluate the result in the following order and return the first that matches:
 
-1. **Authentication / authorisation** — return `401 Unauthorized` or `403 Forbidden` (HTTP, not a result code) before evaluating anything below.
+1. **Client authentication** — if the server authenticates client systems, return `401 Unauthorized` or `403 Forbidden` (HTTP, not a result code) before evaluating anything below.
 2. `requisition-not-found` — the supplied `requisition` identifier matches no order on the server.
-3. `ok` — the caller's organisation holds the current fulfilment.
-4. `fulfilment-active-elsewhere` — another organisation holds the current fulfilment, and at least one Task Diagnostic Request in it is `in-progress` or `on-hold`.
-5. `fulfilment-completed` — another organisation holds the current fulfilment, and at least one Task Diagnostic Request in it is `completed`.
-6. `ok` — otherwise.
+3. `fulfilment-active-elsewhere` — an organisation holds the current fulfilment, and at least one Task Diagnostic Request in it is `in-progress` or `on-hold`.
+4. `fulfilment-completed` — at least one Task Diagnostic Request in the current fulfilment is `completed`.
+5. `ok` — otherwise.
 
-Step 3 comes before steps 4 and 5, so the filler that holds the fulfilment is never refused. Step 4 comes before step 5, so an active fulfilment is always reported as active.
+Step 3 comes before step 4, so an active fulfilment is always reported as active.
 
 ### bundle contents
 
@@ -54,11 +49,13 @@ The `bundle` holds no Tasks, and the operation returns no fulfilment history. Th
 
 ### Who calls this operation
 
-The server decides from the caller's authorisation which view operation the caller may use. A caller bound to a filler organisation may call `$filler-view`. A caller in patient context uses `$patient-view`. The caller does not state its own role in a parameter.
+The caller chooses the view operation for its role: a filler booking system calls `$filler-view`, and a patient-facing client calls `$patient-view`. The caller does not state its role in a parameter. A server that authenticates client systems **SHOULD** allow `$patient-view` only to patient-facing client systems, because `$patient-view` shows which fillers hold or held the order.
 
-### Authentication and authorisation
+### Authorisation
 
-The server **SHALL** enforce authentication and authorisation before processing this operation. Callers that are not authenticated or not authorised to view a particular order **SHALL** receive `401 Unauthorized` or `403 Forbidden` respectively. This IG does not choose an authorisation scheme. SMART App Launch is one example.
+Possession of the group identifier (the `requisition`) authorises a call to this operation. The group identifier is printed on the request form or token that the patient has. The patient gives it to the filler of their choice, so a caller that presents it acts with the patient's consent. The server **SHALL NOT** require that the caller already has a relationship with the order.
+
+The server **MAY** authenticate the client system, and **MAY** refuse a client system that it does not accept for this operation. It then returns `401 Unauthorized` or `403 Forbidden`. This IG does not choose an authentication scheme. SMART App Launch is one example.
 
 ### Example response shape
 

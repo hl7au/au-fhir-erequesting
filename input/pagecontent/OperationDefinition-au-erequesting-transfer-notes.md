@@ -72,13 +72,13 @@ The operation returns a `result` Coding describing the outcome and, where applic
 | organisation-not-found | Organisation not found | The referenced Organization could not be resolved. |
 {: .table-bordered}
 
-These eight codes each lead the caller to a different action. Six come from the Magentus eOrders `$claim` operation, in national wording. `fulfilment-completed` and `request-data-issue` are new. A server that is not allowed to perform a transfer for policy or authorisation reasons returns `403 Forbidden`.
+These eight codes each lead the caller to a different action. Six come from the Magentus eOrders `$claim` operation, in national wording. `fulfilment-completed` and `request-data-issue` are new. A server that refuses the client system returns `403 Forbidden` (see [Authorisation](#authorisation)).
 
 #### Result code resolution order
 
 When more than one condition could apply to a single call, the server **SHALL** evaluate the result code in the following order and return the first that matches. This makes the operation deterministic and lets callers branch on a single code rather than reasoning about combinations.
 
-1. **Authentication / authorisation** — return `401 Unauthorized` or `403 Forbidden` (HTTP, not a transfer-result code) before evaluating anything below.
+1. **Client authentication** — if the server authenticates client systems, return `401 Unauthorized` or `403 Forbidden` (HTTP, not a transfer-result code) before evaluating anything below.
 2. `requisition-not-found` — the supplied `requisition` identifier matches no request on the server.
 3. `organisation-not-found` — the referenced `organization` cannot be resolved.
 4. `request-cancelled-placer` — every ServiceRequest in the requisition has status `revoked`.
@@ -102,9 +102,11 @@ A filler does not set a Task to `cancelled`. Only the placer (when it cancels th
 
 `service-not-available` is the trigger that allows the patient to present the request to an alternative filler and invoke `$transfer`. Both `rejected` and `failed` are eligible for transfer, so the whole request moves to the new filler. `request-data-issue` (placer-side data correction needed) is **not** the right signal here — that code stops the patient from re-presenting the same request elsewhere. `service-not-available` applies to both pathology and imaging fillers.
 
-### Authentication and authorisation
+### Authorisation
 
-The server **SHALL** enforce authentication and authorisation before processing this operation. Callers that are not authenticated or not authorised to transfer the request **SHALL** receive `401 Unauthorized` or `403 Forbidden` respectively.
+Possession of the group identifier (the `requisition`) authorises a call to this operation. The group identifier is printed on the request form or token that the patient has. The patient gives it to the filler of their choice, so a caller that presents it acts with the patient's consent. The server **SHALL NOT** require that the caller already has a relationship with the order, or that the caller is the organisation in the `organization` parameter.
+
+The server **MAY** authenticate the client system, and **MAY** refuse a client system that it does not accept for this operation. It then returns `401 Unauthorized` or `403 Forbidden`. This IG does not choose an authentication scheme. SMART App Launch is one example.
 
 ### Example response shape
 
