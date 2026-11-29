@@ -20,7 +20,7 @@ Description: "Result codes returned by the AU eRequesting `$transfer`, `$patient
 * #requisition-not-found "Requisition not found" "No request matching the supplied identifier was found."
 * #organisation-not-found "Organisation not found" "The referenced Organization could not be resolved."
 * #patient-not-found "Patient not found" "No patient matches the supplied Patient details. For `$patient-view-all`, the server matches only among the patients that the caller is authorised for."
-* #patient-not-unique "Patient not unique" "The supplied Patient details match more than one patient. The caller must supply more details. For `$patient-view-all`, the server matches only among the patients that the caller is authorised for."
+* #patient-not-unique "Patient not unique" "The supplied Patient details match Patient resources that the server cannot reconcile into one person. The caller must supply more details. For `$patient-view-all`, the server matches only among the patients that the caller is authorised for."
 
 ValueSet: AUeRequestingTransferResult
 Id: au-erequesting-transfer-result

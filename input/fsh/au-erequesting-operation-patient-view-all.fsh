@@ -23,7 +23,7 @@ Usage: #definition
   * use = #in
   * min = 1
   * max = "1"
-  * documentation = "A Patient resource with the details of the patient that the caller knows, for example an identifier (such as the IHI or Medicare number), name, birth date and gender. Any subset of details is allowed. The resource does not have to conform to a profile. The server uses it to find the matching patient."
+  * documentation = "A Patient resource with the details of the patient that the caller knows, for example an identifier (such as the IHI or Medicare number), name, birth date and gender. Any subset of details is allowed. The resource does not have to conform to a profile. The server uses it to find the matching patient, and reconciles several matching Patient resources that are the same person."
   * type = #Patient
 * parameter[+]
   * name = #active
@@ -44,7 +44,7 @@ Usage: #definition
   * use = #out
   * min = 1
   * max = "1"
-  * documentation = "The outcome of the view attempt: `ok` (one Bundle for each order, possibly none), `patient-not-found` when no patient matches the supplied details, or `patient-not-unique` when more than one patient matches. Authentication and authorisation failures are returned as HTTP `401` or `403`."
+  * documentation = "The outcome of the view attempt: `ok` (one Bundle for each order, possibly none), `patient-not-found` when no patient matches the supplied details, or `patient-not-unique` when the matching Patient resources cannot be reconciled into one person. Authentication and authorisation failures are returned as HTTP `401` or `403`."
   * type = #Coding
   * binding.strength = #required
   * binding.valueSet = "http://hl7.org.au/fhir/ereq/ValueSet/au-erequesting-patient-view-all-result"

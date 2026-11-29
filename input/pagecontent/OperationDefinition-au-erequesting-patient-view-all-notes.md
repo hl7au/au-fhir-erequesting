@@ -25,9 +25,10 @@ The `patient` input is a Patient resource that holds any subset of the details t
 - The server **SHOULD** use these elements when they are present: `Patient.identifier` (for example the IHI, Medicare number or DVA number), `Patient.name`, `Patient.birthDate` and `Patient.gender`.
 - An identifier such as the IHI identifies one patient. Name, birth date and gender together can match more than one patient.
 - The IG does not define a matching algorithm. Each server decides how it matches.
+- One person can have more than one Patient resource on the server, for example because each order Bundle created a new Patient (see [Transaction Bundle Assembly](workflow.html#transaction-bundle-assembly)). The server **SHALL** reconcile the matching Patient resources: when it decides that they are the same person, it treats them as one patient. The IG does not define how the server reconciles them.
 - The server **SHALL** match only among the patients that the caller is authorised for. So the result never tells a caller whether some other person is known to the server.
 
-The orders of the matched patient are the orders whose ServiceRequests have that patient as `ServiceRequest.subject`.
+The orders of the matched patient are the orders whose ServiceRequests have one of that patient's Patient resources as `ServiceRequest.subject`.
 
 ### Result codes
 
@@ -37,7 +38,7 @@ The orders of the matched patient are the orders whose ServiceRequests have that
 |------|---------|-------------|
 | ok | OK | One patient matched. One `bundle` is returned for each order of the patient, possibly none. |
 | patient-not-found | Patient not found | No patient that the caller is authorised for matches the supplied details. No `bundle` is returned. |
-| patient-not-unique | Patient not unique | More than one patient that the caller is authorised for matches the supplied details, for example a carer who is authorised for two family members with the same name. The caller must supply more details, such as an identifier. No `bundle` is returned. |
+| patient-not-unique | Patient not unique | The supplied details match Patient resources that the server cannot reconcile into one person, among the patients that the caller is authorised for. An example is a carer who is authorised for two family members with the same name. The caller must supply more details, such as an identifier. No `bundle` is returned. |
 {: .table-bordered}
 
 An order that the placer cancelled, or whose fulfilment is complete, is returned, unless `active` = `true` leaves it out.
@@ -48,8 +49,8 @@ The server **SHALL** evaluate the result in the following order and return the f
 
 1. **Authentication** — return `401 Unauthorized` or `403 Forbidden` (HTTP, not a result code) before evaluating anything below, when the caller is not authenticated, or when the client system is a filler system or another system that the server refuses.
 2. `patient-not-found` — no patient that the caller is authorised for matches the supplied details.
-3. `patient-not-unique` — more than one patient that the caller is authorised for matches the supplied details.
-4. `ok` — one `bundle` for each order of the matched patient, possibly none.
+3. `patient-not-unique` — the matching Patient resources cannot be reconciled into one person.
+4. `ok` — one `bundle` for each order of the matched patient (from all of that patient's Patient resources), possibly none.
 
 ### bundle contents
 
