@@ -11,7 +11,7 @@ Description: "Result codes returned by the AU eRequesting `$transfer`, `$patient
 * ^extension[http://hl7.org/fhir/StructureDefinition/structuredefinition-fmm].valueInteger = 0
 * ^caseSensitive = true
 * ^content = #complete
-* #ok "OK" "The operation succeeded. For `$transfer`, the whole fulfilment was moved to the transferring organisation and a new fulfilment Task set was created. For `$filler-view`, the order was found and its request resources are returned. For `$patient-view`, the order was found and one Bundle is returned for it. For `$patient-view-all`, one patient matched the supplied details and one Bundle is returned for each order of the patient, possibly none."
+* #ok "OK" "The operation succeeded. For `$transfer`, the whole fulfilment was moved to the transferring organisation and a new fulfilment Task set was created. For `$filler-view`, the order was found and its request resources are returned. For `$patient-view`, the order was found and one Bundle is returned for it. For `$patient-view-all`, the supplied IHI matched and one Bundle is returned for each order of the patient, possibly none."
 * #already-fulfiller "Fulfilment is already assigned to the provided organisation" "The provided organisation already holds the current fulfilment, whether or not it has started work. Applies when it holds the current fulfilment and either at least one Task Diagnostic Request in it has Task.status in-progress or on-hold, or every Task Diagnostic Request in it, other than those for a revoked ServiceRequest, has Task.status requested, received or accepted. Nothing changes. The existing group Task is returned."
 * #fulfilment-active-elsewhere "Fulfilment is in-progress with another organisation" "Another organisation holds the current fulfilment and at least one Task Diagnostic Request in it has Task.status in-progress or on-hold. Nothing changes. For `$transfer`, another organisation is one that is not the provided organisation. `$filler-view` returns this code to every caller, because it does not know which organisation the caller represents."
 * #fulfilment-completed "Fulfilment already completed" "At least one Task Diagnostic Request in the current fulfilment has Task.status completed, and none is in-progress or on-hold. Nothing changes. `$transfer` and `$filler-view` return this code whoever holds the fulfilment."
@@ -19,8 +19,7 @@ Description: "Result codes returned by the AU eRequesting `$transfer`, `$patient
 * #request-data-issue "Request data issue" "The request must be corrected by the placer before it can be transferred. Applies when a Task Diagnostic Request in the current fulfilment has Task.status rejected with Task.businessStatus `request-data-issue`, or has Task.status cancelled while its ServiceRequest is not revoked. Nothing changes. Aligns with the AU eRequesting Task business status of the same name."
 * #requisition-not-found "Requisition not found" "No request matching the supplied identifier was found."
 * #organisation-not-found "Organisation not found" "The referenced Organization could not be resolved."
-* #patient-not-found "Patient not found" "No patient matches the supplied Patient details. For `$patient-view-all`, the server matches only among the patients that the caller is authorised for."
-* #patient-not-unique "Patient not unique" "The supplied Patient details match Patient resources that the server cannot reconcile into one person. The caller must supply more details. For `$patient-view-all`, the server matches only among the patients that the caller is authorised for."
+* #patient-not-found "Patient not found" "No Patient with the supplied IHI was found. For `$patient-view-all`, the server matches only among the patients that the caller is authorised for."
 
 ValueSet: AUeRequestingTransferResult
 Id: au-erequesting-transfer-result
@@ -85,4 +84,3 @@ Description: "Result codes returned by the AU eRequesting `$patient-view-all` op
 * ^extension[http://hl7.org/fhir/StructureDefinition/structuredefinition-fmm].valueInteger = 0
 * AUeRequestingRequestOperationResultCS#ok
 * AUeRequestingRequestOperationResultCS#patient-not-found
-* AUeRequestingRequestOperationResultCS#patient-not-unique

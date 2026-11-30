@@ -970,11 +970,11 @@
       </operation>
       <operation>
         <extension url="http://hl7.org/fhir/StructureDefinition/capabilitystatement-expectation">
-          <valueCode value="SHOULD"/>
+          <valueCode value="MAY"/>
         </extension>
         <name value="patient-view-all"/>
         <definition value="http://hl7.org.au/fhir/ereq/OperationDefinition/au-erequesting-patient-view-all"/>
-        <documentation value="A patient-facing client that is authorised for the patient calls this operation, with a Patient resource that holds the details it knows, to view all orders of the patient."/>
+        <documentation value="A patient-facing client that is authorised for the patient can call this operation, with the IHI of the patient, to view all orders of the patient. Servers are not required to support it. A client uses $patient-view when the server does not support it."/>
       </operation>
     </resource>		 
   </rest>

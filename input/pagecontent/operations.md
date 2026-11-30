@@ -6,7 +6,7 @@ This page lists the FHIR operations that AU eRequesting defines. Each operation 
 |---|---|---|---|---|
 |[$transfer](OperationDefinition-au-erequesting-transfer.html)|Task|Moves the whole fulfilment of an order to a new filler. The server creates a new fulfilment Task set and cancels the prior one.|[Filler](ActorDefinition-au-erequesting-actor-filler.html)|[AU eRequesting Transfer Result](ValueSet-au-erequesting-transfer-result.html)|
 |[$patient-view](OperationDefinition-au-erequesting-patient-view.html)|Task|Returns one order, found by its group identifier (barcode), with its fulfilment history.|[Patient](ActorDefinition-au-erequesting-actor-patient.html)|[AU eRequesting Patient View Result](ValueSet-au-erequesting-patient-view-result.html)|
-|[$patient-view-all](OperationDefinition-au-erequesting-patient-view-all.html)|Task|Returns all orders of a patient, found from the Patient details that the caller supplies, with the fulfilment history of each order.|[Patient](ActorDefinition-au-erequesting-actor-patient.html)|[AU eRequesting Patient View All Result](ValueSet-au-erequesting-patient-view-all-result.html)|
+|[$patient-view-all](OperationDefinition-au-erequesting-patient-view-all.html)|Task|Optional. Returns all orders of a patient, found by the IHI that the caller supplies, with the fulfilment history of each order.|[Patient](ActorDefinition-au-erequesting-actor-patient.html)|[AU eRequesting Patient View All Result](ValueSet-au-erequesting-patient-view-all-result.html)|
 |[$filler-view](OperationDefinition-au-erequesting-filler-view.html)|ServiceRequest|Returns the request resources of one order, found by its group identifier, so that a filler can decide whether to take the order. It returns no Tasks.|[Filler](ActorDefinition-au-erequesting-actor-filler.html)|[AU eRequesting Filler View Result](ValueSet-au-erequesting-filler-view-result.html)|
 {:.grid}
 
@@ -18,9 +18,11 @@ All four operations are type-level operations, for example `POST [base]/Task/$tr
 |---|---|---|---|
 |$transfer|SHALL|SHOULD|—|
 |$patient-view|SHALL|—|SHOULD|
-|$patient-view-all|SHALL|—|SHOULD|
+|$patient-view-all|MAY|—|MAY|
 |$filler-view|SHALL|SHOULD|—|
 {:.grid}
+
+`$patient-view-all` is optional: a server **MAY** support it. A patient-facing client uses `$patient-view` when the server does not support `$patient-view-all`.
 
 The Placer actor does not use these operations. The server **SHALL NOT** allow a filler system to call `$patient-view` or `$patient-view-all`.
 

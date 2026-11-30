@@ -1,6 +1,6 @@
-This operation lets a **patient-facing client**, such as a patient portal or a patient agent, view all diagnostic orders of a patient and their fulfilment. The caller supplies a Patient resource with the details of the patient that it knows. The caller must be authorised for that patient.
+This operation lets a **patient-facing client**, such as a patient portal or a patient agent, view all diagnostic orders of a patient and their fulfilment. The caller supplies the Individual Healthcare Identifier (IHI) of the patient. The caller must be authorised for that IHI.
 
-To view one order with its group identifier (barcode), a client uses [$patient-view](OperationDefinition-au-erequesting-patient-view.html). Both operations return a list of Bundles, one Bundle for each order, so a client reads both responses in the same way.
+This operation is optional. A server **MAY** support it. A patient-facing client **MAY** use it when the server supports it. To view one order with its group identifier (barcode), a client uses [$patient-view](OperationDefinition-au-erequesting-patient-view.html), which every server supports. Both operations return a list of Bundles, one Bundle for each order, so a client reads both responses in the same way.
 
 A filler booking system does not use this operation.
 
@@ -10,9 +10,9 @@ A filler booking system does not use this operation.
 
 | Direction | Name | Type | Card. | Description |
 |-----------|------|------|-------|-------------|
-| in | patient | Patient | 1..1 | A Patient resource with the details of the patient that the caller knows. See [Patient matching](#patient-matching). |
+| in | ihi | Identifier | 1..1 | The IHI of the patient. `system` **SHALL** be `http://ns.electronichealth.net.au/id/hi/ihi/1.0`. See [Patient matching](#patient-matching). |
 | in | active | boolean | 0..1 | When `true`, orders that are not active are left out. When absent or `false`, all orders are returned. |
-| out | bundle | Bundle | 0..* | One Bundle of type `collection` for each order of the matched patient. Returned only when `result` is `ok`. |
+| out | bundle | Bundle | 0..* | One Bundle of type `collection` for each order of the patient. Returned only when `result` is `ok`. |
 | out | result | Coding | 1..1 | Outcome of the view attempt, bound to the [Patient View All Result](ValueSet-au-erequesting-patient-view-all-result.html) value set. |
 {: .table-bordered}
 
@@ -20,15 +20,13 @@ An order is **not active** when every ServiceRequest of the order has status `re
 
 ### Patient matching
 
-The `patient` input is a Patient resource that holds any subset of the details that the caller knows. It does not have to conform to a profile, because a partial Patient does not have every element that a profile requires. The server uses these details to find one matching patient:
+The server matches on the IHI only:
 
-- The server **SHOULD** use these elements when they are present: `Patient.identifier` (for example the IHI, Medicare number or DVA number), `Patient.name`, `Patient.birthDate` and `Patient.gender`.
-- An identifier such as the IHI identifies one patient. Name, birth date and gender together can match more than one patient.
-- The IG does not define a matching algorithm. Each server decides how it matches.
-- One person can have more than one Patient resource on the server, for example because each order Bundle created a new Patient (see [Transaction Bundle Assembly](workflow.html#transaction-bundle-assembly)). The server **SHALL** reconcile the matching Patient resources: when it decides that they are the same person, it treats them as one patient. The IG does not define how the server reconciles them.
+- The orders of the patient are the orders whose ServiceRequests have, as `ServiceRequest.subject`, a Patient with the supplied IHI in `Patient.identifier` (same `system` and `value`).
+- One person can have more than one Patient resource on the server, for example because each order Bundle created a new Patient (see [Transaction Bundle Assembly](workflow.html#transaction-bundle-assembly)), or because each filler sent its own copy. All Patient resources with the same IHI belong to the same patient. The server does not compare name, birth date, gender or other identifiers.
 - The server **SHALL** match only among the patients that the caller is authorised for. So the result never tells a caller whether some other person is known to the server.
 
-The orders of the matched patient are the orders whose ServiceRequests have one of that patient's Patient resources as `ServiceRequest.subject`.
+**An order whose Patient has no IHI, or has a different IHI, is not returned.** For such an order, the patient uses [$patient-view](OperationDefinition-au-erequesting-patient-view.html) with the group identifier (barcode).
 
 ### Result codes
 
@@ -36,9 +34,8 @@ The orders of the matched patient are the orders whose ServiceRequests have one 
 
 | Code | Display | Description |
 |------|---------|-------------|
-| ok | OK | One patient matched. One `bundle` is returned for each order of the patient, possibly none. |
-| patient-not-found | Patient not found | No patient that the caller is authorised for matches the supplied details. No `bundle` is returned. |
-| patient-not-unique | Patient not unique | The supplied details match Patient resources that the server cannot reconcile into one person, among the patients that the caller is authorised for. An example is a carer who is authorised for two family members with the same name. The caller must supply more details, such as an identifier. No `bundle` is returned. |
+| ok | OK | At least one Patient with the supplied IHI was found. One `bundle` is returned for each order of the patient, possibly none. |
+| patient-not-found | Patient not found | No Patient with the supplied IHI was found among the patients that the caller is authorised for. No `bundle` is returned. |
 {: .table-bordered}
 
 An order that the placer cancelled, or whose fulfilment is complete, is returned, unless `active` = `true` leaves it out.
@@ -48,9 +45,8 @@ An order that the placer cancelled, or whose fulfilment is complete, is returned
 The server **SHALL** evaluate the result in the following order and return the first that matches:
 
 1. **Authentication** — return `401 Unauthorized` or `403 Forbidden` (HTTP, not a result code) before evaluating anything below, when the caller is not authenticated, or when the client system is a filler system or another system that the server refuses.
-2. `patient-not-found` — no patient that the caller is authorised for matches the supplied details.
-3. `patient-not-unique` — the matching Patient resources cannot be reconciled into one person.
-4. `ok` — one `bundle` for each order of the matched patient (from all of that patient's Patient resources), possibly none.
+2. `patient-not-found` — no Patient with the supplied IHI among the patients that the caller is authorised for.
+3. `ok` — one `bundle` for each order of the patient (from all Patient resources with the IHI), possibly none.
 
 ### bundle contents
 
@@ -62,7 +58,7 @@ A patient-facing client calls this operation. The server **SHALL NOT** allow a f
 
 ### Authorisation
 
-A patient's details are not secret in the way that a group identifier is. The server **SHALL** authenticate the caller, and **SHALL** return orders only for a patient that the caller is authorised for. Because the server matches only among those patients (see [Patient matching](#patient-matching)), a caller that supplies the details of another person gets `patient-not-found`.
+An IHI is not secret in the way that a group identifier is. The server **SHALL** authenticate the caller, and **SHALL** return orders only for a patient that the caller is authorised for. Because the server matches only among those patients (see [Patient matching](#patient-matching)), a caller that supplies the IHI of another person gets `patient-not-found`.
 
 The server **SHALL** authenticate the client system, so that it can refuse a filler system. It **MAY** also refuse other client systems that it does not accept. This IG does not choose an authorisation scheme. SMART App Launch is one example.
 
@@ -72,9 +68,9 @@ The server **SHALL** authenticate the client system, so that it can refuse a fil
 {
   "resourceType": "Parameters",
   "parameter": [
-    { "name": "patient", "resource": {
-      "resourceType": "Patient",
-      "identifier": [ { "system": "http://ns.electronichealth.net.au/id/hi/ihi/1.0", "value": "..." } ]
+    { "name": "ihi", "valueIdentifier": {
+      "system": "http://ns.electronichealth.net.au/id/hi/ihi/1.0",
+      "value": "..."
     } },
     { "name": "active", "valueBoolean": true }
   ]

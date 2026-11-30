@@ -1,6 +1,6 @@
 This operation lets a **patient-facing client**, such as a patient portal or a patient agent, view one diagnostic order and its fulfilment. The caller supplies the group identifier of the order, typically the barcode on the token that the patient has.
 
-To view all orders of a patient, a client uses [$patient-view-all](OperationDefinition-au-erequesting-patient-view-all.html). Both operations return a list of Bundles, one Bundle for each order, so a client reads both responses in the same way. `$patient-view` returns at most one Bundle.
+To view all orders of a patient by the IHI, a client uses [$patient-view-all](OperationDefinition-au-erequesting-patient-view-all.html), when the server supports it. Both operations return a list of Bundles, one Bundle for each order, so a client reads both responses in the same way. `$patient-view` returns at most one Bundle.
 
 A filler booking system does not use this operation. It uses [$filler-view](OperationDefinition-au-erequesting-filler-view.html), which returns the request side of the order only.
 

@@ -1234,11 +1234,11 @@
       </operation>
       <operation>
         <extension url="http://hl7.org/fhir/StructureDefinition/capabilitystatement-expectation">
-          <valueCode value="SHALL"/>
+          <valueCode value="MAY"/>
         </extension>
         <name value="patient-view-all"/>
         <definition value="http://hl7.org.au/fhir/ereq/OperationDefinition/au-erequesting-patient-view-all"/>
-        <documentation value="Returns one Bundle for each order of the patient that matches the supplied Patient details, with an optional active filter. The server matches only among the patients that the caller is authorised for, and returns patient-not-found or patient-not-unique when it finds no match or more than one. The server does not allow a filler system to call this operation."/>
+        <documentation value="Optional. Returns one Bundle for each order whose patient has the supplied IHI, with an optional active filter. The server matches on the IHI only, and only among the patients that the caller is authorised for. It returns patient-not-found when no Patient with that IHI is found. The server does not allow a filler system to call this operation."/>
       </operation>
     </resource>
     <interaction>
